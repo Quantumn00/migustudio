@@ -13,6 +13,7 @@ repository: in Rust it only looks inside string literals, and only at
   3. words people read     "Close rustudio first"     -> "Close MiguStudio first"
   4. commands people type  "rustudio --demo"          -> "migustudio --demo"
   5. web storage keys      "rustudio_layout_v1"       -> "migustudio_layout_v1"
+  6. phone apps            names and folders in the Java, Swift and manifest
 
 Identifiers, crate names, log targets, addon ids (`rustudio.studio-dark`), Lua
 chunk names (`=rustudio.prelude`), `rbxtemp://rustudio/`, `RUSTUDIO_*`, comments
@@ -43,8 +44,9 @@ TOKEN = re.compile(
 )
 KEEP_LINE = re.compile(r'set_name\(|target:\s*"|author: "|#\[ignore|starts_with\("Rustudio"\)|tb:find\(')
 # Not `"rustudio."` (Lua chunk prefix), `rustudio|roblox` (a saved value),
-# "existing rustudio" (upstream's own app), `rustudio (deleted)` (a path the kernel reports) or `(rustudio) R` (its /proc name).
-PROSE = re.compile(rf"(?<!existing )(?:(?<=\\n)|(?<=\\t)|(?<![\w./:\-=@#%~+\\|])){WORD}(?![\w/\-=|]|::|\.\w| \(deleted|\) R )")
+# "existing rustudio" (upstream's own app), `rustudio (deleted)` (a path the kernel reports),
+# "rustudio synchronization probe" (hashed test data) or `(rustudio) R` (its /proc name).
+PROSE = re.compile(rf"(?<!existing )(?:(?<=\\n)|(?<=\\t)|(?<![\w./:\-=@#%~+\\|])){WORD}(?![\w/\-=|]|::|\.\w| \(deleted|\) R | synchronization probe)")
 # A bare tool name in front of an option or subcommand is the command.
 COMMAND = re.compile(rf"(?:(?<=\\n)|(?<![\w./:\-=@#%~+\\]))rustudio(?= (?:--|mcp\b|PLACE|FILE|<|\[|\{{url|http))")
 WEB_KEY = re.compile(r"\brustudio_(?=[a-z_]+_v\d+\b)")
@@ -131,9 +133,34 @@ def web(path, text):
     return re.sub(r"\bRustudio\b", "MiguStudio", text)
 
 
+ANDROID_APP = (  # the Java package keeps its name; the app's ID does not
+    ('package="io.github.rippelz.rustudio"', 'package="org.migustudio.app"'),
+    ('"io.github.rippelz.rustudio.documents"', '"org.migustudio.app.documents"'),
+    ("data/rustudio/", "data/migustudio/"),
+    ("state/rustudio/", "state/migustudio/"),
+    ("Pictures/Rustudio/", "Pictures/MiguStudio/"),
+    ('appendingPathComponent("rustudio"', 'appendingPathComponent("migustudio"'),
+    ("rustudio-update.apk", "migustudio-update.apk"),
+)
+
+
+def phone(text):
+    """Java, Swift and the Android manifest: string values only."""
+    for old, new in ANDROID_APP:
+        text = text.replace(old, new)
+    return re.sub(
+        r"//[^\n]*|<!--.*?-->|\"(?:\\.|[^\"\\\n])*\"",
+        lambda m: m.group(0) if m.group(0)[0] in "/<" else re.sub(r"(?<![\w.\[])Rustudio(?![\w./])", "MiguStudio", m.group(0)),
+        text,
+        flags=re.S,
+    )
+
+
 def rewrite(path, text):
     if path.endswith(".rs"):
         text = rust(path, text)
+    elif path.startswith(("tools/android/java/", "tools/ios/Sources/")) or path == "tools/android/AndroidManifest.xml":
+        text = phone(text)
     elif path.startswith("crates/rustudio-engine/src/") and path.endswith(".luau"):
         text = luau(text)
     elif path in ("web/index.html", "web/mobile.html", "web/manifest.webmanifest"):

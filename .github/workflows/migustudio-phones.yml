@@ -1,0 +1,84 @@
+name: MiguStudio phones
+
+# Builds the Android APK and the iOS IPA. The feature branch is listed because
+# GitHub only offers "Run workflow" for workflows on the default branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/migustudio-overhaul']
+    tags: ['migu-v*']
+    paths-ignore: ['**.md', 'docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migustudio-phones-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  apk:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android NDK 27 & SDK 35
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      # Without the keystore secrets each run signs with a new test key, and a
+      # new build then can't be installed over an older one.
+      - name: Build
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/release.keystore"' EXIT
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE="$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_PASS="$KEYSTORE_PASS" ANDROID_KEY_ALIAS="$KEY_ALIAS" ANDROID_KEY_PASS="$KEY_PASS"
+          fi
+          tools/android/build-apk.sh --arm64
+      - name: Check the package
+        run: tools/migu/check-phone-package.py target/android/migustudio-*-arm64-v8a.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: migustudio-android-arm64-v8a
+          path: target/android/migustudio-*-arm64-v8a.apk
+
+  ipa:
+    timeout-minutes: 60
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+      - run: brew install xcodegen
+      - name: Build
+        env:
+          IOS_BUILD_NUMBER: ${{ github.run_number }}
+        run: tools/ios/bundle.sh
+      - name: Check the package
+        run: tools/migu/check-phone-package.py target/ios/migustudio-*-ios.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: migustudio-ios-ipa
+          path: target/ios/migustudio-*-ios.ipa

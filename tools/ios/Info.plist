@@ -23,7 +23,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>GPL-3.0-only. Not affiliated with Roblox Corporation.</string>
+	<string>GPL-3.0-only. A modified version of rustudio. Not affiliated with Roblox Corporation.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIFileSharingEnabled</key>

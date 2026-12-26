@@ -1885,7 +1885,7 @@ public class RustudioActivity extends NativeActivity {
             try {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("Rustudio", text != null ? text : ""));
+                    cm.setPrimaryClip(ClipData.newPlainText("MiguStudio", text != null ? text : ""));
                 }
             } catch (Exception ignored) {
             }
@@ -1998,7 +1998,7 @@ public class RustudioActivity extends NativeActivity {
         runOnUiThread(() -> {
             try {
                 new AlertDialog.Builder(this)
-                    .setTitle(title != null ? title : "Rustudio")
+                    .setTitle(title != null ? title : "MiguStudio")
                     .setMessage(body != null ? body : "")
                     .setPositiveButton("OK", null)
                     .show();
@@ -2723,7 +2723,7 @@ public class RustudioActivity extends NativeActivity {
             int sessionId = installer.createSession(params);
             try (PackageInstaller.Session session = installer.openSession(sessionId)) {
                 try (InputStream in = new FileInputStream(f);
-                     OutputStream out = session.openWrite("rustudio-update.apk", 0, f.length())) {
+                     OutputStream out = session.openWrite("migustudio-update.apk", 0, f.length())) {
                     byte[] buf = new byte[65536];
                     int n;
                     while ((n = in.read(buf)) > 0) {
@@ -2800,7 +2800,7 @@ public class RustudioActivity extends NativeActivity {
                         return;
                     } catch (Exception second) {
                         Log.w(TAG, "ACTION_VIEW on DocumentsProvider root failed", second);
-                        result[0] = "ERR:Open the Files app and choose Rustudio to browse this folder";
+                        result[0] = "ERR:Open the Files app and choose MiguStudio to browse this folder";
                     }
                 } else {
                     Intent viewFile = new Intent(Intent.ACTION_VIEW, docUri);
@@ -2846,7 +2846,7 @@ public class RustudioActivity extends NativeActivity {
             return "";
         }
         ContentResolver resolver = getContentResolver();
-        String relDir = Environment.DIRECTORY_PICTURES + File.separator + "Rustudio";
+        String relDir = Environment.DIRECTORY_PICTURES + File.separator + "MiguStudio";
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, src.getName());
         values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
@@ -2874,7 +2874,7 @@ public class RustudioActivity extends NativeActivity {
             ContentValues done = new ContentValues();
             done.put(MediaStore.Images.Media.IS_PENDING, 0);
             resolver.update(itemUri, done, null, null);
-            return "Pictures/Rustudio/" + src.getName();
+            return "Pictures/MiguStudio/" + src.getName();
         } catch (Exception e) {
             Log.w(TAG, "saveScreenshotToGallery failed", e);
             if (itemUri != null) {

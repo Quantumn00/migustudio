@@ -137,7 +137,7 @@ def compile_icons(stage, app):
     (icons / "Contents.json").write_text(json.dumps(info))
     run(
         "magick",
-        ROOT / "assets/icons/rustudio-1024.png",
+        ROOT / "assets/icons/migustudio-1024.png",
         "-background",
         "#1c1d22",
         "-alpha",

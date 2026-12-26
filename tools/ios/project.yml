@@ -24,7 +24,8 @@ targets:
       base:
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
-        PRODUCT_NAME: Rustudio
+        PRODUCT_NAME: MiguStudio
+        PRODUCT_MODULE_NAME: Rustudio
         PRODUCT_BUNDLE_IDENTIFIER: org.migustudio.app
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"

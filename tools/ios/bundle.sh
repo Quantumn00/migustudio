@@ -1,8 +1,8 @@
 #!/bin/sh
-# Builds Rustudio for iOS as an unsigned sideloadable .ipa (or a Simulator .app).
+# Builds MiguStudio for iOS as an unsigned sideloadable .ipa (or a Simulator .app).
 
-#   tools/ios/bundle.sh              # aarch64-apple-ios -> target/ios/rustudio-<version>-ios.ipa
-#   tools/ios/bundle.sh --sim        # aarch64-apple-ios-sim -> target/ios/Rustudio-sim.app
+#   tools/ios/bundle.sh              # aarch64-apple-ios -> target/ios/migustudio-<version>-ios.ipa
+#   tools/ios/bundle.sh --sim        # aarch64-apple-ios-sim -> target/ios/MiguStudio-sim.app
 
 # Requires macOS with Xcode, rustup target aarch64-apple-ios (or -sim), and xcodegen.
 set -eu
@@ -18,7 +18,7 @@ for a in "$@"; do
     esac
 done
 
-VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+VERSION=$(sed -n 's/^pub const VERSION: &str = "\(.*\)";/\1/p' crates/rustudio-account/src/brand.rs)
 CORE_VERSION="${VERSION%%[-+]*}"
 BUILD_NUM="${IOS_BUILD_NUMBER:-1}"
 BUNDLE_ID="${IOS_BUNDLE_ID:-org.migustudio.app}"
@@ -57,27 +57,13 @@ if [ -d "$ROOT/plugins" ]; then
     cp -R "$ROOT/plugins" "$STAGE/resources/plugins"
 fi
 
-# Generate iOS universal single-size AppIcon asset catalog from existing 1024px icon.
-cp "$ROOT/assets/icons/rustudio-1024.png" "$STAGE/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
+# Generate iOS universal single-size AppIcon asset catalog (tools/migu/icons.py).
+cp "$ROOT"/assets/migu/ios/AppIcon.appiconset/* "$STAGE/Assets.xcassets/AppIcon.appiconset/"
 cat > "$STAGE/Assets.xcassets/Contents.json" << 'EOF'
 {
   "info": { "author": "xcode", "version": 1 }
 }
 EOF
-cat > "$STAGE/Assets.xcassets/AppIcon.appiconset/Contents.json" << 'EOF'
-{
-  "images": [
-    {
-      "filename": "AppIcon-1024.png",
-      "idiom": "universal",
-      "platform": "ios",
-      "size": "1024x1024"
-    }
-  ],
-  "info": { "author": "xcode", "version": 1 }
-}
-EOF
-
 (cd "$STAGE" && xcodegen generate --spec project.yml)
 
 DERIVED="$OUT/derived"
@@ -98,15 +84,16 @@ xcodebuild \
     CODE_SIGN_IDENTITY="" \
     build
 
-BUILT_APP="$DERIVED/Build/Products/Release-$SDK/Rustudio.app"
+BUILT_APP="$DERIVED/Build/Products/Release-$SDK/MiguStudio.app"
 test -d "$BUILT_APP"
 # Guard against xcodegen/xcodebuild stripping our Info.plist or LaunchScreen.
 plutil -p "$BUILT_APP/Info.plist" | grep -q "UILaunchStoryboardName"
 plutil -p "$BUILT_APP/Info.plist" | grep -q "CADisableMinimumFrameDurationOnPhone"
 test -d "$BUILT_APP/LaunchScreen.storyboardc"
+cp "$ROOT/LICENSE" "$ROOT/CREDITS.md" "$BUILT_APP/"
 
 if [ "$SIM" = 1 ]; then
-    SIM_APP="$OUT/Rustudio-sim.app"
+    SIM_APP="$OUT/MiguStudio-sim.app"
     rm -rf "$SIM_APP"
     cp -R "$BUILT_APP" "$SIM_APP"
     echo "$SIM_APP"
@@ -114,16 +101,16 @@ else
     PAYLOAD_DIR="$OUT/payload_root"
     rm -rf "$PAYLOAD_DIR"
     mkdir -p "$PAYLOAD_DIR/Payload"
-    cp -R "$BUILT_APP" "$PAYLOAD_DIR/Payload/Rustudio.app"
+    cp -R "$BUILT_APP" "$PAYLOAD_DIR/Payload/MiguStudio.app"
     # Ad-hoc sign so the Mach-O carries an LC_CODE_SIGNATURE load command and
     # _CodeSignature/CodeResources; zsign-based on-device signers (KSign,
     # Feather, ESign) expect an existing signature slot when re-signing, while
     # SideStore, AltStore, Sideloadly, TrollStore, and LiveContainer all accept
     # and re-sign ad-hoc bundles cleanly.
-    codesign --force --sign - "$PAYLOAD_DIR/Payload/Rustudio.app"
-    codesign --verify --strict "$PAYLOAD_DIR/Payload/Rustudio.app"
+    codesign --force --sign - "$PAYLOAD_DIR/Payload/MiguStudio.app"
+    codesign --verify --strict "$PAYLOAD_DIR/Payload/MiguStudio.app"
 
-    IPA="$OUT/rustudio-$VERSION-ios.ipa"
+    IPA="$OUT/migustudio-$VERSION-ios.ipa"
     rm -f "$IPA"
     (cd "$PAYLOAD_DIR" && zip -qry "$IPA" Payload)
     rm -rf "$PAYLOAD_DIR"

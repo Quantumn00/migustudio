@@ -36,7 +36,7 @@ fn main() {
     let until=Instant::now()+Duration::from_secs(180);
     let mut script_id=model.dom().descendants().find(|i| i.class.as_str()=="ModuleScript" && i.name=="rustudio_script_probe" && matches!(i.properties.get(&"Attributes".into()),Some(rbx_types::Variant::Attributes(a)) if matches!(a.get("RustudioSyncProbe"),Some(rbx_types::Variant::Bool(true)))) && model.dom().get_by_ref(i.parent()).is_some_and(|p| p.name=="rustudio_tc_test" && p.class.as_str()=="Folder")).and_then(|i|model.server_id(i.referent()));
     if let Some(id)=script_id {
-        session.send_property(id,"ModuleScript".into(),"Source".into(),PropValue::String("-- MiguStudio synchronization probe\nreturn 3\n".into())).unwrap();
+        session.send_property(id,"ModuleScript".into(),"Source".into(),PropValue::String("-- rustudio synchronization probe\nreturn 3\n".into())).unwrap();
         println!("outgoing marked ModuleScript source queued");
     }
 

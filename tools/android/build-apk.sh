@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a signed Android APK for Rustudio using the Android SDK/NDK directly
+# Builds a signed Android APK for MiguStudio using the Android SDK/NDK directly
 # (no Gradle required).
 
 #   tools/android/build-apk.sh                 # arm64-v8a release APK (real devices)
@@ -8,7 +8,7 @@
 #   tools/android/build-apk.sh --universal     # arm64-v8a + x86_64 APK
 #   tools/android/build-apk.sh --profile agent # faster incremental build profile
 
-# Output: target/android/rustudio-<version>-<abi>.apk
+# Output: target/android/migustudio-<version>-<abi>.apk
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -85,7 +85,7 @@ fi
 TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin"
 API_LEVEL=28
 
-VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+VERSION=$(sed -n 's/^pub const VERSION: &str = "\(.*\)";/\1/p' crates/rustudio-account/src/brand.rs)
 CORE_VERSION="${VERSION%%[-+]*}"
 IFS='.' read -r V_MAJ V_MIN V_PAT <<< "${CORE_VERSION:-0.8.0}"
 BUILD_NUM_FILE="$ROOT/tools/android/.build-number"
@@ -171,21 +171,11 @@ sed \
     -e "s/@VERSION_NAME@/$VERSION/g" \
     "$ROOT/tools/android/AndroidManifest.xml" > "$STAGE/AndroidManifest.xml"
 
-# 3. Stage launcher icons from existing assets/icons/.
-mkdir -p \
-    "$STAGE/res/mipmap-mdpi" \
-    "$STAGE/res/mipmap-hdpi" \
-    "$STAGE/res/mipmap-xhdpi" \
-    "$STAGE/res/mipmap-xxhdpi" \
-    "$STAGE/res/mipmap-xxxhdpi"
-cp "$ROOT/assets/icons/rustudio-48.png"  "$STAGE/res/mipmap-mdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-64.png"  "$STAGE/res/mipmap-hdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-128.png" "$STAGE/res/mipmap-xhdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-128.png" "$STAGE/res/mipmap-xxhdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-256.png" "$STAGE/res/mipmap-xxxhdpi/ic_launcher.png"
+# 3. Stage launcher icons (tools/migu/icons.py).
+cp -R "$ROOT/assets/migu/android/res/." "$STAGE/res/"
 
 # 4. Stage bundled runtime resources (extracted on launch by RustudioActivity).
-cp "$ROOT/api-dump.json" "$STAGE/assets/resources/api-dump.json"
+cp "$ROOT/api-dump.json" "$ROOT/LICENSE" "$ROOT/CREDITS.md" "$STAGE/assets/resources/"
 if [ -d "$ROOT/plugins" ]; then
     cp -R "$ROOT/plugins" "$STAGE/assets/resources/plugins"
 fi
@@ -251,10 +241,10 @@ if [ ! -f "$KEYSTORE" ]; then
         -keyalg RSA \
         -keysize 2048 \
         -validity 10000 \
-        -dname "CN=Rustudio Debug,O=Rustudio,C=US" >/dev/null 2>&1
+        -dname "CN=MiguStudio Debug,O=MiguStudio" >/dev/null 2>&1
 fi
 
-FINAL_APK="$OUT/rustudio-${VERSION}-${OUT_SUFFIX}.apk"
+FINAL_APK="$OUT/migustudio-${VERSION}-${OUT_SUFFIX}.apk"
 "$BUILD_TOOLS/apksigner" sign \
     --ks "$KEYSTORE" \
     --ks-pass "pass:$KS_PASS" \
