@@ -62,9 +62,11 @@ jobs:
           name: migustudio-android-arm64-v8a
           path: target/android/migustudio-*-arm64-v8a.apk
 
+  # An Intel Mac: it builds the same arm64 app, and jobs for GitHub's Apple
+  # silicon Macs can be dropped after 15 minutes without a free machine.
   ipa:
-    timeout-minutes: 60
-    runs-on: macos-latest
+    timeout-minutes: 90
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
