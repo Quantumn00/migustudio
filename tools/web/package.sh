@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package a clean, copyright-free `rustudio-web.tar.gz` release archive from `dist/`.
+# Package a clean, copyright-free `migustudio-web.tar.gz` release archive from `dist/`.
 
 # Usage:
 #   tools/web/package.sh [dist-dir] [output-tar-gz]
@@ -7,7 +7,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DIST_DIR="${1:-$ROOT/dist}"
-OUT_ARCHIVE="${2:-$ROOT/dist/rustudio-web.tar.gz}"
+OUT_ARCHIVE="${2:-$ROOT/dist/migustudio-web.tar.gz}"
 
 [[ -f "$DIST_DIR/index.html" ]] || { echo "error: $DIST_DIR/index.html not found; run trunk build --release first" >&2; exit 1; }
 
@@ -20,7 +20,7 @@ done
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-PKG="$STAGE/rustudio-web"
+PKG="$STAGE/migustudio-web"
 mkdir -p "$PKG/dist" "$PKG/scripts"
 
 # Copy compiled web artifacts, explicitly excluding any local Studio packs
@@ -40,7 +40,7 @@ cp "$ROOT/scripts/mcp-relay.mjs" "$PKG/scripts/"
 cp "$ROOT/scripts/rbx-ws-relay.mjs" "$PKG/scripts/"
 cp "$ROOT/scripts/build-web-bundle.py" "$PKG/scripts/"
 cp "$ROOT/web/mobile.html" "$PKG/scripts/"
-cp "$ROOT/LICENSE" "$PKG/LICENSE"
+cp "$ROOT/LICENSE" "$ROOT/CREDITS.md" "$PKG/"
 
 cat >"$PKG/start.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -61,9 +61,9 @@ EOF
 chmod +x "$PKG/start.sh"
 
 cat >"$PKG/README-WEB.md" <<'EOF'
-# Rustudio Web (Self-Hosted)
+# MiguStudio Web (Self-Hosted)
 
-Run Rustudio in any modern desktop or mobile browser.
+Run MiguStudio in any modern desktop or mobile browser.
 
 ## Quick Start
 
@@ -107,7 +107,7 @@ if ! ls "$PKG/dist/"*.wasm.br >/dev/null 2>&1; then
 fi
 
 mkdir -p "$(dirname "$OUT_ARCHIVE")"
-tar -czf "$OUT_ARCHIVE" -C "$STAGE" rustudio-web
+tar -czf "$OUT_ARCHIVE" -C "$STAGE" migustudio-web
 
 # Double-check final tarball listing
 if tar -tzf "$OUT_ARCHIVE" | grep -qE 'studio-.*\.pack\.gz|DataModelPatch\.rbxm|rbx-assets/'; then

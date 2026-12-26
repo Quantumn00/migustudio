@@ -13,7 +13,7 @@
 #   sudo tools/web/deploy-vps.sh --release v0.11.4
 set -euo pipefail
 
-REPO="${RUSTUDIO_GITHUB_REPO:-rustudio-org/rustudio}"
+REPO="${RUSTUDIO_GITHUB_REPO:-Quantumn00/migustudio}"
 INSTALL_DIR="${RUSTUDIO_WEB_DIR:-/opt/rustudio-web}"
 
 usage() {

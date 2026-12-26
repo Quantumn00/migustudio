@@ -7,15 +7,15 @@ Lightweight Cloudflare Worker that relays `/__rbx/<host>/<path>` requests to `*.
 - Edge-caches unauthenticated `GET`/`HEAD` requests to `*.rbxcdn.com`
 - Blocks disallowed hosts and untrusted cross-site browser origins
 
-## 1. Point `rustudio.org` DNS to Cloudflare (Free Plan)
+## 1. Point `migustudio.example` DNS to Cloudflare (Free Plan)
 
-Right now `rustudio.org` uses Squarespace DNS. To route `web.rustudio.org/__rbx/*` through Cloudflare:
+Right now `migustudio.example` uses Squarespace DNS. To route `web.migustudio.example/__rbx/*` through Cloudflare:
 
 1. Create/log into a free Cloudflare account at <https://dash.cloudflare.com>.
-2. Click **Add a domain** → enter `rustudio.org` → pick the **Free** plan.
+2. Click **Add a domain** → enter `migustudio.example` → pick the **Free** plan.
 3. Cloudflare will give you two nameservers (e.g. `*.ns.cloudflare.com`).
-4. In Squarespace Domains → `rustudio.org` → **DNS → Domain Nameservers**, switch from Squarespace nameservers to the two Cloudflare nameservers.
-5. Wait for Cloudflare to show `rustudio.org` as **Active** (usually 5–30 minutes).
+4. In Squarespace Domains → `migustudio.example` → **DNS → Domain Nameservers**, switch from Squarespace nameservers to the two Cloudflare nameservers.
+5. Wait for Cloudflare to show `migustudio.example` as **Active** (usually 5–30 minutes).
 
 ## 2. Deploy the Worker
 
@@ -35,20 +35,20 @@ curl https://rustudio-rbx-proxy.<your-subdomain>.workers.dev/__rbx_health
 # -> ok
 ```
 
-## 3. Attach It to `web.rustudio.org`
+## 3. Attach It to `web.migustudio.example`
 
-Once `rustudio.org` is active on Cloudflare and you've picked your static host for `web.rustudio.org`:
+Once `migustudio.example` is active on Cloudflare and you've picked your static host for `web.migustudio.example`:
 
 - **Same-origin route (recommended — zero changes in `web/index.html`):**
-  1. Point `web.rustudio.org` to your static host in Cloudflare DNS with the **orange cloud (Proxied)** enabled.
+  1. Point `web.migustudio.example` to your static host in Cloudflare DNS with the **orange cloud (Proxied)** enabled.
   2. Uncomment the `[[routes]]` entries in `wrangler.toml`:
      ```toml
      [[routes]]
-     pattern = "web.rustudio.org/__rbx/*"
-     zone_name = "rustudio.org"
+     pattern = "web.migustudio.example/__rbx/*"
+     zone_name = "migustudio.example"
      ```
   3. Run `npx wrangler deploy`.
 
-- **Separate subdomain (e.g. `proxy.rustudio.org`):**
-  1. Uncomment the `proxy.rustudio.org/*` `custom_domain = true` route in `wrangler.toml` and deploy.
-  2. Point `window.__rswRbxFetch` in `web/index.html` to `https://proxy.rustudio.org/__rbx/`.
+- **Separate subdomain (e.g. `proxy.migustudio.example`):**
+  1. Uncomment the `proxy.migustudio.example/*` `custom_domain = true` route in `wrangler.toml` and deploy.
+  2. Point `window.__rswRbxFetch` in `web/index.html` to `https://proxy.migustudio.example/__rbx/`.

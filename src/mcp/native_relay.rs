@@ -1,7 +1,7 @@
 //! Native Cloud MCP relay transport (`ios` / `android`, and testable on desktop):
 //! outbound TLS WebSocket (`tungstenite`) to the Rustudio MCP relay
-//! (`wss://web.rustudio.org/__mcp_ws`), exposing a public HTTPS endpoint
-//! (`https://web.rustudio.org/__mcp/<session_id>`) with OAuth 2.1 approval so
+//! (`wss://web.migustudio.example/__mcp_ws`), exposing a public HTTPS endpoint
+//! (`https://web.migustudio.example/__mcp/<session_id>`) with OAuth 2.1 approval so
 //! mobile AI apps and remote MCP clients can connect to native mobile
 //! builds the same way they connect to Rustudio Web.
 
@@ -19,9 +19,6 @@ use tungstenite::stream::MaybeTlsStream;
 use tungstenite::Message;
 
 use super::server::{handle_message, ClientInfo, Job, ReplySink, ToolResult};
-
-pub const DEFAULT_RELAY_WS_URL: &str = "wss://web.rustudio.org/__mcp_ws";
-pub const DEFAULT_PUBLIC_ORIGIN: &str = "https://web.rustudio.org";
 
 /// Connection phase shown in the MCP top-bar button & panel.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -81,13 +78,14 @@ impl SharedState {
     }
 }
 
-/// Computes the relay WebSocket URL, honoring `RUSTUDIO_MCP_RELAY_URL`.
-pub fn relay_ws_url() -> String {
+/// The relay's WebSocket URL (`RUSTUDIO_MCP_RELAY_URL`). MiguStudio runs no
+/// relay, so there is none by default and only the local server is used.
+pub fn relay_ws_url() -> Option<String> {
     std::env::var("RUSTUDIO_MCP_RELAY_URL")
         .ok()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| DEFAULT_RELAY_WS_URL.to_string())
+        .or_else(|| rustudio_core::brand::MCP_RELAY_WS_URL.map(str::to_string))
 }
 
 /// Computes the expected HTTPS MCP endpoint URL for `session_id` before the
@@ -97,8 +95,16 @@ pub fn fallback_mcp_url(session_id: &str) -> String {
         .ok()
         .map(|s| s.trim().trim_end_matches('/').to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| DEFAULT_PUBLIC_ORIGIN.to_string());
+        .or_else(|| relay_ws_url().and_then(|ws| origin_of(&ws)))
+        .unwrap_or_default();
     format!("{origin}/__mcp/{session_id}")
+}
+
+/// `wss://relay.example/__mcp_ws` is served beside `https://relay.example`.
+fn origin_of(ws_url: &str) -> Option<String> {
+    let (scheme, rest) = ws_url.split_once("://")?;
+    let host = rest.split('/').next().filter(|h| !h.is_empty())?;
+    Some(format!("{}://{host}", if scheme == "ws" { "http" } else { "https" }))
 }
 
 fn configure_stream(stream: &mut MaybeTlsStream<TcpStream>) {
@@ -561,6 +567,7 @@ impl Drop for WebTransport {
 }
 
 impl WebTransport {
+    /// Only called when [`relay_ws_url`] gives an address.
     pub fn start(
         session_id: String,
         token: String,
@@ -568,7 +575,7 @@ impl WebTransport {
         info: J,
         ctx: egui::Context,
     ) -> Self {
-        Self::start_with_url(relay_ws_url(), session_id, token, require_token, info, ctx)
+        Self::start_with_url(relay_ws_url().unwrap_or_default(), session_id, token, require_token, info, ctx)
     }
 
     pub fn start_with_url(
@@ -752,7 +759,7 @@ mod tests {
                 json!({
                     "type": "registered",
                     "session": "abc123def4567890",
-                    "mcp_url": "https://web.rustudio.org/__mcp/abc123def4567890"
+                    "mcp_url": "https://web.migustudio.example/__mcp/abc123def4567890"
                 })
                 .to_string()
                 .into(),
@@ -870,7 +877,7 @@ mod tests {
         assert_eq!(t.state(), WebState::Connected);
         assert_eq!(
             t.mcp_url().as_deref(),
-            Some("https://web.rustudio.org/__mcp/abc123def4567890")
+            Some("https://web.migustudio.example/__mcp/abc123def4567890")
         );
         assert_eq!(t.clients()[0].name, "Mobile Agent");
         assert_eq!(t.oauth_clients()[0].name, "TestClient");
@@ -917,7 +924,7 @@ mod tests {
                 json!({
                     "type": "registered",
                     "session": "resumesession123",
-                    "mcp_url": "https://web.rustudio.org/__mcp/resumesession123"
+                    "mcp_url": "https://web.migustudio.example/__mcp/resumesession123"
                 })
                 .to_string()
                 .into(),
@@ -992,7 +999,7 @@ mod tests {
                 json!({
                     "type": "registered",
                     "session": "zombiesess123",
-                    "mcp_url": "https://web.rustudio.org/__mcp/zombiesess123"
+                    "mcp_url": "https://web.migustudio.example/__mcp/zombiesess123"
                 })
                 .to_string()
                 .into(),
@@ -1016,7 +1023,7 @@ mod tests {
                 json!({
                     "type": "registered",
                     "session": "zombiesess123",
-                    "mcp_url": "https://web.rustudio.org/__mcp/zombiesess123"
+                    "mcp_url": "https://web.migustudio.example/__mcp/zombiesess123"
                 })
                 .to_string()
                 .into(),
@@ -1067,7 +1074,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires live internet access to web.rustudio.org"]
+    #[ignore = "requires live internet access to web.migustudio.example"]
     fn live_relay_tls_register_smoke() {
         let sid = super::super::settings::new_session_id();
         let tok = super::super::settings::new_token();

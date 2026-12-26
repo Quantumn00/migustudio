@@ -3,11 +3,11 @@
 //!
 //! Streams scrubbed device specs, GPU/renderer capabilities, 10-second
 //! frame-timing / hitch / memory heartbeats, warnings/errors, and previous
-//! crash reports to `https://web.rustudio.org/__debug_log` (or
-//! `RUSTUDIO_DEBUG_REPORT_URL`) on a single non-blocking background thread.
+//! crash reports to `RUSTUDIO_DEBUG_REPORT_URL` on a single non-blocking
+//! background thread.
 //!
-//! Enabled by default on Android and iOS early releases; can be disabled via
-//! `RUSTUDIO_NO_AUTO_TELEMETRY=1` or the setting `android_auto_telemetry=false`.
+//! MiguStudio has no server for this and no default address, so it is off: it
+//! needs both an address and the setting `android_auto_telemetry=true`.
 
 use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
@@ -17,7 +17,6 @@ use std::time::{Duration, Instant};
 
 use crate::log as core_log;
 
-const DEFAULT_URL: &str = "https://web.rustudio.org/__debug_log";
 const BATCH_MAX_BYTES: usize = 52 * 1024;
 const BATCH_MAX_LINES: usize = 160;
 const QUEUE_MAX_LINES: usize = 800;
@@ -62,19 +61,25 @@ impl PerfWindow {
 
 static PERF: OnceLock<Mutex<PerfWindow>> = OnceLock::new();
 
-fn resolve_url() -> String {
+fn resolve_url() -> Option<String> {
     std::env::var("RUSTUDIO_DEBUG_REPORT_URL")
         .ok()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| DEFAULT_URL.to_string())
+        .or_else(|| crate::brand::DIAGNOSTICS_URL.map(str::to_string))
+}
+
+/// Whether there is anywhere to send diagnostics.
+pub fn available() -> bool {
+    static AVAILABLE: OnceLock<bool> = OnceLock::new();
+    *AVAILABLE.get_or_init(|| resolve_url().is_some())
 }
 
 pub fn enabled() -> bool {
     if std::env::var_os("RUSTUDIO_NO_AUTO_TELEMETRY").is_some() {
         return false;
     }
-    ENABLED.load(Ordering::Relaxed) && crate::rustudio_settings::android_auto_telemetry()
+    available() && ENABLED.load(Ordering::Relaxed) && crate::rustudio_settings::android_auto_telemetry()
 }
 
 pub fn set_enabled(on: bool) {
@@ -154,7 +159,7 @@ pub fn init(version: &str, git_sha: Option<&str>) {
         format!("{PREFIX}-{short_model}")
     };
     let sid = core_log::generate_report_id(&tag);
-    let url = resolve_url();
+    let url = resolve_url().unwrap_or_default();
 
     let telemetry = Telemetry {
         sid: sid.clone(),
@@ -169,6 +174,10 @@ pub fn init(version: &str, git_sha: Option<&str>) {
         return;
     }
     let _ = PERF.set(Mutex::new(PerfWindow::new()));
+    // Off: keep the session ID for local reports, start no sender.
+    if !enabled() {
+        return;
+    }
 
     let _ = std::thread::Builder::new()
         .name("mobile-telemetry".into())
@@ -455,9 +464,9 @@ fn worker_loop() {
         return;
     };
     #[cfg(target_os = "ios")]
-    const USER_AGENT: &str = concat!("rustudio-ios/", env!("CARGO_PKG_VERSION"));
+    const USER_AGENT: &str = crate::brand::USER_AGENT;
     #[cfg(not(target_os = "ios"))]
-    const USER_AGENT: &str = concat!("rustudio-android/", env!("CARGO_PKG_VERSION"));
+    const USER_AGENT: &str = crate::brand::USER_AGENT;
 
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(12)))

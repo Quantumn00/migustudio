@@ -90,7 +90,7 @@ fn recovery_key(doc: &Document, rig_name: &str) -> String {
 #[cfg(all(not(target_arch = "wasm32"), not(test)))]
 fn recovery_file_path() -> PathBuf {
     rustudio_core::paths::config()
-        .join("rustudio")
+        .join(rustudio_core::brand::DIR)
         .join("anim_autosave.json")
 }
 

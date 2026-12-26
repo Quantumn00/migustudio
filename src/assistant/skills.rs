@@ -26,7 +26,7 @@ pub struct Skill {
 /// The folder skills are read from.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dir() -> Option<PathBuf> {
-    dirs::data_local_dir().map(|d| d.join("rustudio").join("skills"))
+    dirs::data_local_dir().map(|d| d.join(rustudio_core::brand::DIR).join("skills"))
 }
 
 #[cfg(target_arch = "wasm32")]

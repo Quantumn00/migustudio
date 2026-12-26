@@ -115,11 +115,11 @@ pub fn addons() -> PathBuf {
     {
         static MIGRATED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
         let target = home().join("Documents/Addons");
-        MIGRATED.get_or_init(|| migrate_dir_contents(&data().join("rustudio/addons"), &target));
+        MIGRATED.get_or_init(|| migrate_dir_contents(&data().join(crate::brand::DIR).join("addons"), &target));
         return target;
     }
     #[cfg(not(target_os = "ios"))]
-    data().join("rustudio").join("addons")
+    data().join(crate::brand::DIR).join("addons")
 }
 
 /// Local Plugins directory (`Documents/Plugins` on iOS so it is visible in
@@ -129,11 +129,11 @@ pub fn plugins() -> PathBuf {
     {
         static MIGRATED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
         let target = home().join("Documents/Plugins");
-        MIGRATED.get_or_init(|| migrate_dir_contents(&data().join("rustudio/Plugins"), &target));
+        MIGRATED.get_or_init(|| migrate_dir_contents(&data().join(crate::brand::DIR).join("Plugins"), &target));
         return target;
     }
     #[cfg(not(target_os = "ios"))]
-    data().join("rustudio").join("Plugins")
+    data().join(crate::brand::DIR).join("Plugins")
 }
 
 /// Local Auto-Recovery directory (`Documents/AutoSaves` on iOS so recovery
@@ -143,11 +143,11 @@ pub fn autosaves() -> PathBuf {
     {
         static MIGRATED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
         let target = home().join("Documents/AutoSaves");
-        MIGRATED.get_or_init(|| migrate_dir_contents(&state().join("rustudio/AutoSaves"), &target));
+        MIGRATED.get_or_init(|| migrate_dir_contents(&state().join(crate::brand::DIR).join("AutoSaves"), &target));
         return target;
     }
     #[cfg(not(target_os = "ios"))]
-    state().join("rustudio").join("AutoSaves")
+    state().join(crate::brand::DIR).join("AutoSaves")
 }
 
 /// Diagnostic logs directory (`Android/data/.../files/Logs` on Android,
@@ -161,11 +161,11 @@ pub fn logs() -> PathBuf {
     {
         static MIGRATED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
         let target = home().join("Documents/Logs");
-        MIGRATED.get_or_init(|| migrate_dir_contents(&cache().join("rustudio/logs"), &target));
+        MIGRATED.get_or_init(|| migrate_dir_contents(&cache().join(crate::brand::DIR).join("logs"), &target));
         return target;
     }
     #[cfg(not(target_os = "ios"))]
-    cache().join("rustudio").join("logs")
+    cache().join(crate::brand::DIR).join("logs")
 }
 
 /// Moves entries from a legacy app-private directory into a user-visible
@@ -265,7 +265,7 @@ pub fn resource(name: &str) -> PathBuf {
         .and_then(|e| e.canonicalize().ok())
         .and_then(|e| e.parent().map(std::path::Path::to_path_buf));
     if let Some(dir) = exe_dir {
-        for p in [dir.join(name), dir.join("../Resources").join(name), dir.join("../share/rustudio").join(name)] {
+        for p in [dir.join(name), dir.join("../Resources").join(name), dir.join("../share").join(crate::brand::DIR).join(name)] {
             if p.is_file() {
                 return p;
             }

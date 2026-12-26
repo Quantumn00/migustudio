@@ -1028,7 +1028,7 @@ pub mod gpu_check {
             ..Default::default()
         };
         let (device, queue) = crate::gpu_caps::block_on(adapter.request_device(&desc))
-            .unwrap_or_else(|e| panic!("{} ({:?}) refused rustudio's limits: {e}", info.name, info.backend));
+            .unwrap_or_else(|e| panic!("{} ({:?}) refused MiguStudio's limits: {e}", info.name, info.backend));
         let caps = crate::gpu_caps::GpuCaps::of_adapter(adapter, &device);
         let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
         let mut r = Renderer::with_caps(&device, &queue, &caps);
@@ -8048,7 +8048,7 @@ impl Renderer {
         let use_mesh_pool = caps.use_mesh_pool();
         let caps = caps.clone();
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("rustudio viewport"),
+            label: Some("MiguStudio viewport"),
             source: wgpu::ShaderSource::Wgsl(
                 crate::gpu_caps::shader_for(device, &shader_source(reduced, tight, storage_lights, full_mat)).into(),
             ),

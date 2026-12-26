@@ -28,6 +28,9 @@ pub fn deterministic() -> bool {
     rbx_dom_weak::deterministic()
 }
 
+/// MiguStudio's name, folders, IDs and addresses.
+pub use rustudio_account::brand;
+
 pub mod beta;
 pub mod grass_stream;
 pub mod motion_trace;

@@ -47,7 +47,7 @@ impl AccountConfig {
         }
         dirs::config_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("rustudio")
+            .join(crate::brand::DIR)
             .join("account.toml")
     }
 
@@ -62,7 +62,7 @@ impl AccountConfig {
         #[cfg(target_arch = "wasm32")]
         {
             if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
-                if let Ok(Some(text)) = storage.get_item("rustudio_account_config_v1") {
+                if let Ok(Some(text)) = storage.get_item("migustudio_account_config_v1") {
                     if let Ok(cfg) = toml::from_str::<AccountConfig>(&text) {
                         return Ok(cfg);
                     }
@@ -105,7 +105,7 @@ impl AccountConfig {
         #[cfg(target_arch = "wasm32")]
         {
             if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
-                let _ = storage.set_item("rustudio_account_config_v1", &body);
+                let _ = storage.set_item("migustudio_account_config_v1", &body);
             }
             return Ok(());
         }
@@ -116,8 +116,8 @@ impl AccountConfig {
                 std::fs::create_dir_all(dir)?;
             }
             let text = format!(
-                "# rustudio account settings. See AUTH.md. The Roblox session itself is\n\
-                 # in the login keyring (service rustudio, user roblox-cookie), never here.\n\n{body}"
+                "# MiguStudio account settings. See AUTH.md. The Roblox session itself is\n\
+                 # in the login keyring (service migustudio, user roblox-cookie), never here.\n\n{body}"
             );
             std::fs::write(path, text)?;
             Ok(())

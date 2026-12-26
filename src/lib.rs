@@ -17,6 +17,7 @@
 //!
 //! `src/main.rs` is the GUI entry point and calls [`run`].
 
+pub mod migu;
 pub mod addons;
 pub mod android_bridge;
 pub mod anim_editor;
@@ -167,12 +168,16 @@ use std::path::PathBuf;
 
 #[cfg(not(target_arch = "wasm32"))]
 const USAGE: &str = "\
-rustudio — edit Roblox places (.rbxl/.rbxlx) and models (.rbxm/.rbxmx)
+MiguStudio — edit Roblox places (.rbxl/.rbxlx) and models (.rbxm/.rbxmx)
 
-usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT.json]
+usage: migustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT.json]
                 [--bench OUT.json [--seconds N]]
 
   FILE                 open a place or model on start
+  --version, -V        print the version and licence
+  --import-rustudio    copy settings, themes, addons, skills and templates from
+                       an existing rustudio (nothing is removed there; your
+                       Roblox sign-in and API keys are not copied)
   --demo               start with the sample scene
   --open-roblox ID|URL open a place from Roblox (place id, roblox.com/games/… or
                        create.roblox.com/…/places/… link) once signed in; with
@@ -182,7 +187,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
   --play               start Play (F5) right after loading
   --team-create U P    join the live Team Create server for universe U, place P
   --read-only          with --team-create, join in Read-Only safe mode (no outgoing edits)
-  --no-ui              no rustudio UI: the window (exactly --window WxH) shows the
+  --no-ui              no MiguStudio UI: the window (exactly --window WxH) shows the
                        3D view alone, no menus, ribbon, Explorer, Properties,
                        Output or status bar (none of them is built). Without
                        --play: the place in Edit state through the edit camera
@@ -200,7 +205,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
   --play-host IP:PORT --play-invite FILE
                        host a private network Play session and create a new invite
   --play-connect IP:PORT --play-invite FILE
-                       join a trusted Rustudio host with its private invite
+                       join a trusted MiguStudio host with its private invite
   --play-only          --no-ui --play
   --overlays           with --no-ui in Edit state: keep the editor's overlays
   --headless           no window, no compositor, no display server (no gamescope
@@ -248,7 +253,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
   --plugins-dir DIR    load every plugin file in DIR, in Studio's order (.lua, .luau,
                        .rbxm, .rbxmx, each by name)
   --no-plugins         no plugin loads at all (also RUSTUDIO_NO_PLUGINS=1)
-  --addon DIR          load a RusTudio addon directory for this run (repeatable)
+  --addon DIR          load a MiguStudio addon directory for this run (repeatable)
   --with-addons        load installed user addons even in harness/deterministic runs
   --no-addons          disable user addons (safe mode; also RUSTUDIO_NO_ADDONS=1)
   --bench-vsync        keep the interactive presentation mode with --bench
@@ -324,9 +329,9 @@ tools (no window; each exits when done):
   --script PLACE PATTERN  print the scripts whose full name contains PATTERN
   --fetch-assets DIR ID…  download public assets by id into DIR
   --install-studio-content  download Studio's built-in content from Roblox's CDN
-  --list-plugins [--json]   the local and installed plugins rustudio would load
+  --list-plugins [--json]   the local and installed plugins MiguStudio would load
   --install-plugin ID       Get (free) + download a Creator Store plugin; --update-plugin ID
-  --uninstall-plugin ID     remove an installed plugin from rustudio
+  --uninstall-plugin ID     remove an installed plugin from MiguStudio
   --enable-plugin ID / --disable-plugin ID   (cloud_<n>, user_<file>, asset id or file name)
   --sync-plugins            read your installed plugins from Roblox
   --import-studio-plugins [N]  list Studio installs / copy install N's plugins in
@@ -344,7 +349,7 @@ physics (environment):
   RUSTUDIO_SOLVER=studio   Studio's own (legacy) solver: the default when unset
   RUSTUDIO_SOLVER=rapier   the old physics (rapier), as before the switch; use it
                        for a place that uses what the Studio solver does not
-                       cover yet (rustudio names the class once when it sees one)
+                       cover yet (MiguStudio names the class once when it sees one)
 ";
 
 /// Test runs (--screenshot / --self-test) re-launch themselves inside a headless
@@ -477,19 +482,19 @@ fn rerun_headless() -> Option<i32> {
     let code = match (inner, status.code()) {
         (Some(0), _) => 0,
         (Some(c), _) if c > 128 => {
-            eprintln!("rustudio: the test run was killed by signal {} (inside the headless gamescope)", c - 128);
+            eprintln!("MiguStudio: the test run was killed by signal {} (inside the headless gamescope)", c - 128);
             c
         }
         (Some(c), _) => c,
         (None, Some(_)) => {
             eprintln!(
-                "rustudio: the test run inside the headless gamescope ended without an exit status \
+                "MiguStudio: the test run inside the headless gamescope ended without an exit status \
                  (killed from outside, e.g. a pkill of gamescope / gamescopereaper)"
             );
             1
         }
         (None, None) => {
-            eprintln!("rustudio: the headless gamescope was killed by a signal before the test run finished");
+            eprintln!("MiguStudio: the headless gamescope was killed by a signal before the test run finished");
             1
         }
     };
@@ -585,6 +590,9 @@ pub fn run() -> eframe::Result<()> {
         let engage = want && crate::virtual_mouse::is_physical_mouse_active();
         rustudio_core::ios_ffi::set_pointer_capture(engage);
     });
+    if migu::early_command() {
+        return Ok(());
+    }
     // `rustudio mcp`: the stdio MCP bridge to the open windows (src/mcp/
     // bridge.rs). No window, nothing else on stdout.
     {
@@ -621,8 +629,8 @@ pub fn run() -> eframe::Result<()> {
         std::env::consts::ARCH,
     );
     log::info!(
-        "Rustudio {} ({}) on {}/{}",
-        env!("CARGO_PKG_VERSION"),
+        "{} ({}) on {}/{}",
+        rustudio_core::brand::version_line(),
         option_env!("RUSTUDIO_GIT_SHA")
             .or(option_env!("RUSTUDIO_GIT"))
             .unwrap_or("unknown commit"),
@@ -690,7 +698,7 @@ pub fn run() -> eframe::Result<()> {
     #[cfg(target_os = "android")]
     if rustudio_core::android_ffi::is_test_loop() {
         if argv.is_empty() {
-            argv.push("rustudio".into());
+            argv.push(rustudio_core::brand::DIR.into());
         }
         let out = rustudio_core::paths::home().join("test_loop_result.json");
         argv.push("--demo".into());
@@ -724,7 +732,7 @@ pub fn run() -> eframe::Result<()> {
     // place written out as a Rojo / Argon project folder (src/project_export.rs).
     if let Some(i) = argv.iter().position(|a| a == "--export-project") {
         let (Some(out), Some(src)) = (argv.get(i + 1), argv.get(i + 2)) else {
-            eprintln!("usage: rustudio --export-project OUT_DIR PLACE.rbxl [--lua] [--no-sourcemap] [--containers ReplicatedStorage,StarterPlayer/StarterPlayerScripts,...]");
+            eprintln!("usage: migustudio --export-project OUT_DIR PLACE.rbxl [--lua] [--no-sourcemap] [--containers ReplicatedStorage,StarterPlayer/StarterPlayerScripts,...]");
             std::process::exit(2);
         };
         let out = PathBuf::from(out);
@@ -758,7 +766,7 @@ pub fn run() -> eframe::Result<()> {
     // `--sourcemap FOLDER [OUT] [--include-non-scripts]`: Rojo's sourcemap.json.
     if let Some(i) = argv.iter().position(|a| a == "--sourcemap") {
         let Some(src) = argv.get(i + 1) else {
-            eprintln!("usage: rustudio --sourcemap FOLDER|FILE.project.json [OUT.json] [--include-non-scripts]");
+            eprintln!("usage: migustudio --sourcemap FOLDER|FILE.project.json [OUT.json] [--include-non-scripts]");
             std::process::exit(2);
         };
         let src = PathBuf::from(src);
@@ -794,7 +802,7 @@ pub fn run() -> eframe::Result<()> {
     // over the place file it names) saved as one place file, then exit.
     if let Some(i) = argv.iter().position(|a| a == "--build") {
         let (Some(out), Some(src)) = (argv.get(i + 1), argv.get(i + 2)) else {
-            eprintln!("usage: rustudio --build OUT.rbxl FOLDER|FILE.project.json");
+            eprintln!("usage: migustudio --build OUT.rbxl FOLDER|FILE.project.json");
             std::process::exit(2);
         };
         let src = PathBuf::from(src);
@@ -1439,8 +1447,8 @@ pub fn run() -> eframe::Result<()> {
         height: 64,
     };
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("rustudio")
-        .with_app_id("rustudio")
+        .with_title(rustudio_core::brand::NAME)
+        .with_app_id(rustudio_core::brand::DESKTOP_ID)
         .with_icon(icon);
     if !harness.run.no_ui && window_chrome::enabled() {
         viewport = viewport.with_decorations(false);
@@ -1517,7 +1525,7 @@ pub fn run() -> eframe::Result<()> {
     #[cfg(target_os = "macos")]
     macos::install_open_handler();
     let r = native_loop::run(
-        "rustudio",
+        rustudio_core::brand::DIR,
         options,
         Box::new(move |cc: &eframe::CreationContext<'_>| {
             #[cfg(target_os = "macos")]
@@ -1544,6 +1552,6 @@ fn drain_render_thread() {
     let _ = std::panic::catch_unwind(rustudio_render::render_thread::wait);
     let limit = std::time::Duration::from_secs_f32(rustudio_core::mech::GPU_WORKER_EXIT_WAIT_S);
     if !rustudio_render::render_thread::quiesce(limit) {
-        eprintln!("rustudio: a GPU worker was still busy at exit");
+        eprintln!("MiguStudio: a GPU worker was still busy at exit");
     }
 }

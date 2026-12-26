@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>rustudio</string>
+	<string>MiguStudio</string>
 	<key>CFBundleExecutable</key>
-	<string>rustudio</string>
+	<string>migustudio</string>
 	<key>CFBundleIconFile</key>
-	<string>rustudio</string>
+	<string>migustudio</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.rippelz.rustudio</string>
+	<string>org.migustudio.app</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>rustudio</string>
+	<string>MiguStudio</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,8 +29,8 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>GPL-3.0-only. Not affiliated with Roblox Corporation.</string>
-	<!-- Places and models open in rustudio from Finder ("Open With"); an
+	<string>GPL-3.0-only. A modified version of rustudio. Not affiliated with Roblox Corporation.</string>
+	<!-- Places and models open in MiguStudio from Finder ("Open With"); an
 	     installed Roblox Studio stays the default (Alternate rank). -->
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -55,7 +55,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.rippelz.rustudio.model</string>
+				<string>org.migustudio.app.model</string>
 			</array>
 		</dict>
 	</array>
@@ -83,7 +83,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.rippelz.rustudio.model</string>
+			<string>org.migustudio.app.model</string>
 			<key>UTTypeDescription</key>
 			<string>Roblox Model</string>
 			<key>UTTypeConformsTo</key>

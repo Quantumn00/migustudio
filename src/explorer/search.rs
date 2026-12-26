@@ -31,7 +31,7 @@ fn history_path(_place: u64) -> Option<std::path::PathBuf> {
 fn history_path(place: u64) -> Option<std::path::PathBuf> {
     Some(
         dirs::config_dir()?
-            .join("rustudio/explorer-history")
+            .join(rustudio_core::brand::DIR).join("explorer-history")
             .join(format!("{place}.json")),
     )
 }

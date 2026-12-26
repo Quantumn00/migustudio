@@ -76,7 +76,7 @@ jobs:
   # rustudio.app for Apple Silicon and Intel in one (ad-hoc signed, not
   # notarized), built once on main pushes and reused by the v* tag release job.
   macos-app:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'rustudio-org/rustudio' && (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     timeout-minutes: 35
     runs-on: macos-latest
     permissions:
@@ -103,7 +103,7 @@ jobs:
   # Windows x64: the binary, api-dump.json beside it, and the licences.
   # Built once on main pushes and reused by the v* tag release job.
   linux-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'rustudio-org/rustudio' && (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     timeout-minutes: 25
     runs-on: ubuntu-22.04
     steps:
@@ -123,7 +123,7 @@ jobs:
           path: dist/*.tar.gz
 
   linux-arm64-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'rustudio-org/rustudio' && (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     timeout-minutes: 35
     runs-on: ubuntu-22.04-arm
     steps:
@@ -145,7 +145,7 @@ jobs:
   # Unsigned sideloadable iOS .ipa (aarch64-apple-ios); built once on main
   # pushes so iOS regressions are caught before tagging, and reused by v* tags.
   ios-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'rustudio-org/rustudio' && (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     timeout-minutes: 45
     runs-on: macos-latest
     steps:
@@ -179,7 +179,7 @@ jobs:
   # pushes in parallel and reused by v* tag releases. Uses the repo signing
   # keystore secrets when configured so Android installs upgrade in place.
   android-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'rustudio-org/rustudio' && (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -245,7 +245,7 @@ jobs:
           path: target/android/rustudio-*-${{ matrix.abi }}.apk
 
   windows-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'rustudio-org/rustudio' && (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     timeout-minutes: 30
     runs-on: windows-latest
     steps:
@@ -274,7 +274,7 @@ jobs:
   # and reused by v* tags; ships zero Roblox assets — start.sh fetches Studio
   # content on first run).
   web-release:
-    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    if: github.repository == 'rustudio-org/rustudio' && (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
@@ -315,7 +315,7 @@ jobs:
   # This job never creates a release: one made here would be credited to
   # github-actions instead of its author.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'rustudio-org/rustudio' && (startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write

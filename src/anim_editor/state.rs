@@ -974,7 +974,7 @@ impl Default for SettingsState {
 
 impl SettingsState {
     pub fn config_path() -> Option<PathBuf> {
-        Some(rustudio_core::paths::config().join("rustudio").join("anim_editor_settings.json"))
+        Some(rustudio_core::paths::config().join(rustudio_core::brand::DIR).join("anim_editor_settings.json"))
     }
 
     pub fn load() -> Self {

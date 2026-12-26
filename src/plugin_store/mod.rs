@@ -183,7 +183,7 @@ pub fn default_root() -> PathBuf {
     #[cfg(not(target_arch = "wasm32"))]
     std::env::var_os("RUSTUDIO_PLUGIN_ROOT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| rustudio_core::paths::data().join("rustudio"))
+        .unwrap_or_else(|| rustudio_core::paths::data().join(rustudio_core::brand::DIR))
 }
 
 /// The local Plugins folder: Studio Settings > Plugins Dir (default
@@ -202,7 +202,7 @@ pub fn default_plugins_dir() -> PathBuf {
             Some(crate::studio_settings::Val::Str(s)) if !s.is_empty() => {
                 let p = PathBuf::from(s);
                 #[cfg(target_os = "ios")]
-                if p == rustudio_core::paths::data().join("rustudio").join("Plugins") {
+                if p == rustudio_core::paths::data().join(rustudio_core::brand::DIR).join("Plugins") {
                     return rustudio_core::paths::plugins();
                 }
                 p
@@ -920,8 +920,8 @@ pub(crate) mod tests {
         s.set_enabled("cloud_1", false).unwrap();
         s.merge_cloud(&[row(1, true)]);
         let ids: Vec<_> = s.list().iter().map(|p| p.id.clone()).collect();
-        assert_eq!(ids, ["cloud_1", "cloud_3"], "2 left the account; 3 was installed by rustudio");
-        assert!(!s.get("cloud_1").unwrap().enabled, "rustudio's choice wins");
+        assert_eq!(ids, ["cloud_1", "cloud_3"], "2 left the account; 3 was installed by MiguStudio");
+        assert!(!s.get("cloud_1").unwrap().enabled, "MiguStudio's choice wins");
         // Uninstalled in rustudio: a sync doesn't bring it back; installing does.
         s.uninstall(1).unwrap();
         s.merge_cloud(&[row(1, true)]);

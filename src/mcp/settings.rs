@@ -166,7 +166,7 @@ pub fn path() -> Option<PathBuf> {
         if let Some(p) = std::env::var_os("RUSTUDIO_MCP_SETTINGS") {
             return Some(PathBuf::from(p));
         }
-        Some(rustudio_core::paths::config().join("rustudio").join("mcp.json"))
+        Some(rustudio_core::paths::config().join(rustudio_core::brand::DIR).join("mcp.json"))
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -184,7 +184,7 @@ impl McpSettings {
             .and_then(|t| match serde_json::from_str::<McpSettings>(&t) {
                 Ok(s) => Some(s),
                 Err(e) => {
-                    eprintln!("rustudio: ignoring the MCP settings ({e})");
+                    eprintln!("MiguStudio: ignoring the MCP settings ({e})");
                     None
                 }
             })

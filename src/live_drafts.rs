@@ -35,7 +35,7 @@ impl DraftStore {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let base = rustudio_core::paths::state();
-            Self::new(base.join("rustudio/script-drafts").join(place.to_string()))
+            Self::new(base.join(rustudio_core::brand::DIR).join("script-drafts").join(place.to_string()))
         }
         #[cfg(target_arch = "wasm32")]
         {

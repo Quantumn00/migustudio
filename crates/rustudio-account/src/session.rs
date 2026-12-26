@@ -34,7 +34,7 @@ pub fn set_place_context(place_id: u64) {
 
 pub const ASSET_V2_URL: &str = "https://assetdelivery.roblox.com/v2/assetId";
 
-const KEYRING_SERVICE: &str = "rustudio";
+const KEYRING_SERVICE: &str = crate::brand::DIR;
 const KEYRING_KEY: &str = "roblox-cookie";
 
 // Serialize rotation's compare-and-save with account switches and sign-out.
@@ -109,7 +109,7 @@ pub fn cookie_file() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."));
     #[cfg(not(any(target_os = "ios", target_os = "android")))]
     let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
-    base.join("rustudio").join("roblox-cookie")
+    base.join(crate::brand::DIR).join("roblox-cookie")
 }
 
 /// Where a loaded cookie came from.
@@ -549,7 +549,7 @@ pub fn cache_path() -> PathBuf {
         .unwrap_or_else(|| {
             dirs::cache_dir()
                 .unwrap_or_else(|| PathBuf::from("."))
-                .join("rustudio")
+                .join(crate::brand::DIR)
         });
     base.join("session.json")
 }
@@ -614,7 +614,7 @@ fn session_agent_with_timeout(timeout: Option<std::time::Duration>) -> ureq::Age
         .max_idle_connections_per_host(32)
         .max_idle_connections(64)
         .user_agent(concat!(
-            "Mozilla/5.0 (X11; Linux x86_64) rustudio/",
+            "Mozilla/5.0 (X11; Linux x86_64) migustudio rustudio/",
             env!("CARGO_PKG_VERSION")
         ))
         .build();
@@ -1814,7 +1814,7 @@ mod tests {
     #[test]
     fn secret_tool_session_moves_into_the_keyring() {
         legacy_put(
-            &["service", "rustudio", "key", "roblox-cookie"],
+            &["service", KEYRING_SERVICE, "key", "roblox-cookie"],
             "old-cookie-value\n",
         );
         assert_eq!(keyring_cookie().unwrap().0, "old-cookie-value");
@@ -1841,7 +1841,7 @@ mod tests {
 
     #[test]
     fn saved_accounts_have_their_own_entries() {
-        let old = ["service", "rustudio", "key", "roblox-account", "user", "42"];
+        let old = ["service", KEYRING_SERVICE, "key", "roblox-account", "user", "42"];
         legacy_put(&old, "account-42-cookie");
         assert_eq!(account_cookie(42).unwrap().0, "account-42-cookie");
         assert_eq!(

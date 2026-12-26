@@ -992,7 +992,7 @@ fn builtin_poses() -> Vec<SavedPose> {
 #[cfg(all(not(target_arch = "wasm32"), not(test)))]
 fn poses_path() -> std::path::PathBuf {
     rustudio_core::paths::config()
-        .join("rustudio")
+        .join(rustudio_core::brand::DIR)
         .join("bee_animate_poses.json")
 }
 
@@ -1057,7 +1057,7 @@ pub fn generate_luau_modulescript(state: &EditorState) -> Result<String, String>
     let dur = (data.metadata.end_tick as f32) / (TICK_FREQUENCY as f32);
 
     let mut s = String::with_capacity(2048);
-    s.push_str("-- Exported by Rustudio Clip Editor+\n");
+    s.push_str("-- Exported by MiguStudio Clip Editor+\n");
     s.push_str("local Clip = {\n");
     s.push_str(&format!("\tName = {name},\n"));
     s.push_str(&format!("\tFrameRate = {fps},\n"));

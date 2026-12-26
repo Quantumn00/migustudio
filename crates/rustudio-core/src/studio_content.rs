@@ -63,7 +63,7 @@ pub fn install_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    crate::paths::data().join("rustudio/studio")
+    crate::paths::data().join(crate::brand::DIR).join("studio")
 }
 
 /// The downloaded Studio root, when a complete download is there.
@@ -207,7 +207,7 @@ pub fn spawn_background_install_if_missing() {
                 install_dir().display()
             )),
             Err(e) => post(true, format!(
-                "Couldn't download Studio's built-in content: {e}. Will retry automatically on resume or Play, or run `rustudio --install-studio-content`."
+                "Couldn't download Studio's built-in content: {e}. Will retry automatically on resume or Play, or run `migustudio --install-studio-content`."
             )),
         }
         BG_INSTALL_IN_FLIGHT.store(false, Ordering::Release);
@@ -230,7 +230,7 @@ fn agent() -> ureq::Agent {
         .timeout_per_read(Some(Duration::from_secs(60)))
         .timeout_per_write(Some(Duration::from_secs(30)))
         .timeout_recv_body(Some(Duration::from_secs(1800)))
-        .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+        .user_agent(crate::brand::USER_AGENT)
         .build();
     rustudio_account::http::agent_with_config(config)
 }
@@ -505,7 +505,7 @@ const CLASSIC_OOF_PKG: &str = "version-58ed123c874e44c1-content-sounds.zip";
 /// Where rustudio keeps the classic Oof it fetched from Roblox's CDN (its own
 /// data folder: never inside a Studio install, never in the repo).
 pub fn classic_oof() -> PathBuf {
-    crate::paths::data().join("rustudio/classic-sounds/uuhhh.mp3")
+    crate::paths::data().join(crate::brand::DIR).join("classic-sounds/uuhhh.mp3")
 }
 
 /// Fetch the classic Oof in the background, once, unless it is already here.

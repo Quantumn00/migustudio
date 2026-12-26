@@ -155,7 +155,7 @@ pub const PAGES: &[&str] = &["Studio", "Selection", "Script Editor", "Diagnostic
 
 /// The page after Studio's: rustudio's own options (crates/rustudio-core/src/rustudio_settings.rs).
 pub const RUSTUDIO_PAGE: usize = PAGES.len();
-const RUSTUDIO_PAGE_NAME: &str = "rustudio";
+const RUSTUDIO_PAGE_NAME: &str = "MiguStudio";
 
 fn page_name(i: usize) -> &'static str {
     PAGES.get(i).copied().unwrap_or(RUSTUDIO_PAGE_NAME)
@@ -194,7 +194,7 @@ impl Def {
 fn default_dir(name: &str) -> String {
     let dir = match name {
         "Plugins" => rustudio_core::paths::plugins(),
-        _ => rustudio_core::paths::data().join("rustudio").join(name),
+        _ => rustudio_core::paths::data().join(rustudio_core::brand::DIR).join(name),
     };
     dir.display().to_string()
 }
@@ -230,7 +230,7 @@ fn store() -> &'static RwLock<Store> {
 }
 
 fn default_file() -> PathBuf {
-    rustudio_core::paths::config().join("rustudio").join("studio-settings.json")
+    rustudio_core::paths::config().join(rustudio_core::brand::DIR).join("studio-settings.json")
 }
 
 static STARTUP_GRAPHICS_MODE: OnceLock<u32> = OnceLock::new();
@@ -283,7 +283,7 @@ pub fn install_hooks() {
 }
 
 #[cfg(target_arch = "wasm32")]
-const WEB_STORAGE_KEY: &str = "rustudio_studio_settings_v1";
+const WEB_STORAGE_KEY: &str = "migustudio_studio_settings_v1";
 
 fn load_into(s: &mut Store, f: &std::path::Path) {
     #[cfg(target_arch = "wasm32")]
@@ -302,7 +302,7 @@ fn load_into(s: &mut Store, f: &std::path::Path) {
     let map: serde_json::Map<String, serde_json::Value> = match serde_json::from_str(&text) {
         Ok(m) => m,
         Err(e) => {
-            eprintln!("rustudio: ignoring {}: {e}", f.display());
+            eprintln!("MiguStudio: ignoring {}: {e}", f.display());
             return;
         }
     };
@@ -718,7 +718,7 @@ pub fn live(prop: &str) -> Option<i64> {
 }
 
 pub fn version() -> String {
-    format!("{} (rustudio)", env!("CARGO_PKG_VERSION"))
+    format!("{} (MiguStudio)", env!("CARGO_PKG_VERSION"))
 }
 
 /// What a row shows in its value column.
@@ -1143,7 +1143,7 @@ impl Dialog {
     }
 
     fn row_inner(&mut self, ui: &mut egui::Ui, i: usize, w: f32, col: f32) {
-        const NO_EFFECT_TIP: &str = "No effect in rustudio yet (scripts can still read it through settings())";
+        const NO_EFFECT_TIP: &str = "No effect in MiguStudio yet (scripts can still read it through settings())";
         let d = &DEFS[i];
         let no_effect = !has_effect(d);
         let (r, resp) = ui.allocate_exact_size(Vec2::new(w, ROW_H), Sense::click());
@@ -1171,13 +1171,13 @@ impl Dialog {
         if label_elided && no_effect {
             resp.on_hover_text(format!("{}\n\n{NO_EFFECT_TIP}", d.label));
         } else if label_elided && restart {
-            resp.on_hover_text(format!("{}\n\nTakes effect after restarting rustudio.", d.label));
+            resp.on_hover_text(format!("{}\n\nTakes effect after restarting MiguStudio.", d.label));
         } else if label_elided {
             resp.on_hover_text(d.label);
         } else if no_effect {
             resp.on_hover_text(NO_EFFECT_TIP);
         } else if restart {
-            resp.on_hover_text("Takes effect after restarting rustudio.");
+            resp.on_hover_text("Takes effect after restarting MiguStudio.");
         }
         let v = store().read().unwrap().vals[i].clone();
         let vx = r.min.x + col;

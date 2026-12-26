@@ -445,7 +445,7 @@ fn persist_path() -> std::path::PathBuf {
     if let Some(p) = std::env::var_os("RUSTUDIO_TOOLBOX_STATE") {
         return p.into();
     }
-    rustudio_core::paths::config().join("rustudio").join("toolbox.json")
+    rustudio_core::paths::config().join(rustudio_core::brand::DIR).join("toolbox.json")
 }
 
 #[cfg(target_arch = "wasm32")]

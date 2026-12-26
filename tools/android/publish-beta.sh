@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds (unless --skip-build) and publishes a signed Android beta APK +
-# latest.json update manifest to web.rustudio.org (/opt/rustudio-web/android/).
+# latest.json update manifest to your own server (/opt/rustudio-web/android/).
 
 # Usage:
 #   ./tools/android/publish-beta.sh --notes "Keyboard & updater fixes"
@@ -13,7 +13,7 @@ ROOT=$(pwd)
 
 SSH_HOST="${RUSTUDIO_WEB_HOST:-rustudio-web}"
 REMOTE_DIR="${RUSTUDIO_ANDROID_REMOTE_DIR:-/opt/rustudio-web/android}"
-BASE_URL="${RUSTUDIO_ANDROID_BASE_URL:-https://web.rustudio.org/android}"
+BASE_URL="${RUSTUDIO_ANDROID_BASE_URL:?set the public address that serves the APKs}"
 NOTES=""
 BUMP=1
 SKIP_BUILD=0

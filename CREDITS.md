@@ -1,3 +1,21 @@
+# MiguStudio
+
+MiguStudio is a modified version of **rustudio**
+(<https://github.com/rustudio-org/rustudio>), copyright its authors and
+contributors, licensed under the GNU General Public License, version 3 only.
+It has been changed since December 2026, starting from rustudio v0.11.4, and
+stays under the same licence. The authors of each change are in the git history.
+
+The MiguStudio icon (`assets/migu/icon.svg`) is original artwork under the same
+licence. The rustudio icons in `assets/icons/` belong to the original project and
+are not used by MiguStudio.
+
+The rest of this file is rustudio's own credits. Where it names the folders
+`~/.local/share/rustudio`, `~/.config/rustudio` or `~/.cache/rustudio`, MiguStudio
+uses `migustudio` instead.
+
+---
+
 # Credits: original files used
 
 rustudio is the person's own editor for their Roblox places. Nothing from

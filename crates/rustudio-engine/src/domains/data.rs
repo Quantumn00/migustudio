@@ -203,7 +203,7 @@ fn local_datastore_file(lua: &Lua) -> Option<std::path::PathBuf> {
     let base_dir = std::env::var_os("RUSTUDIO_LOCAL_DATASTORE_DIR")
         .filter(|v| !v.is_empty())
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| rustudio_core::paths::state().join("rustudio").join("datastores"));
+        .unwrap_or_else(|| rustudio_core::paths::state().join(rustudio_core::brand::DIR).join("datastores"));
 
     let universe = PLAY_UNIVERSE.load(std::sync::atomic::Ordering::Relaxed);
     let (place_id, doc_path) = lua

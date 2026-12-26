@@ -1024,7 +1024,7 @@ impl Assistant {
 
     #[cfg(not(target_arch = "wasm32"))]
     fn store_path() -> Option<PathBuf> {
-        dirs::data_local_dir().map(|d| d.join("rustudio").join("assistant_threads.json"))
+        dirs::data_local_dir().map(|d| d.join(rustudio_core::brand::DIR).join("assistant_threads.json"))
     }
 
     fn load_store(&mut self) {
@@ -1043,7 +1043,7 @@ impl Assistant {
             }
             #[cfg(target_arch = "wasm32")]
             {
-                rustudio_account::store::load_str("rustudio_assistant_threads_v1")
+                rustudio_account::store::load_str("migustudio_assistant_threads_v1")
                     .and_then(|raw| serde_json::from_str::<SavedStore>(&raw).ok())
             }
         };
@@ -1271,7 +1271,7 @@ impl Assistant {
         #[cfg(target_arch = "wasm32")]
         {
             if let Ok(text) = serde_json::to_string(&store_ref) {
-                rustudio_account::store::save_str("rustudio_assistant_threads_v1", &text);
+                rustudio_account::store::save_str("migustudio_assistant_threads_v1", &text);
             }
         }
     }

@@ -931,7 +931,7 @@ fn build_custom_theme_addon_files(
          name = \"{escaped_name}\"\n\
          version = \"1.0.0\"\n\
          author = \"Custom\"\n\
-         description = \"Custom theme created with the RusTudio Theme Customizer.\"\n\
+         description = \"Custom theme created with the MiguStudio Theme Customizer.\"\n\
          min_rustudio = \"0.8.0\"\n\
          platforms = [\"desktop\", \"web\"]\n\
          \n\
@@ -1258,7 +1258,7 @@ pub fn keymap_choices() -> Vec<(String, String)> {
     let s = state().read().unwrap();
     let mut out = vec![(
         rs::DEFAULT_KEYMAP.to_string(),
-        "Default (RusTudio)".to_string(),
+        "Default (MiguStudio)".to_string(),
     )];
     for k in s.registry.keymaps() {
         if is_enabled_in(&s.enabled, &k.addon_id) {
@@ -1347,7 +1347,7 @@ pub fn import_rsaddon_bytes(file_name: &str, bytes: &[u8]) -> Result<String, Str
 
     if is_builtin_addon_id(&manifest.id) {
         return Err(format!(
-            "addon id {:?} conflicts with a built-in RusTudio addon",
+            "addon id {:?} conflicts with a built-in MiguStudio addon",
             manifest.id
         ));
     }
@@ -1403,7 +1403,7 @@ pub fn import_addon_from_path(path: &Path) -> Result<String, String> {
     let manifest = AddonManifest::parse_toml(&manifest_src)?;
     if is_builtin_addon_id(&manifest.id) {
         return Err(format!(
-            "addon id {:?} conflicts with a built-in RusTudio addon",
+            "addon id {:?} conflicts with a built-in MiguStudio addon",
             manifest.id
         ));
     }

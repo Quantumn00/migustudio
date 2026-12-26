@@ -314,7 +314,7 @@ pub(super) fn fbxanim_case_matches(studio: &str, got: &[String], label: &str) ->
             g == w
         };
         if !ok {
-            return Err(format!("{label}:\n  rustudio {g}\n  studio   {w}"));
+            return Err(format!("{label}:\n  MiguStudio {g}\n  studio   {w}"));
         }
     }
     Ok(())

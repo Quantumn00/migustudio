@@ -39,7 +39,7 @@ fn main() {
     let service=model.server_id(svc.referent()).unwrap();
     session.send_event(service,"LiveScriptingService".into(),"LiveEditingClientConfiguration".into(),vec![PropValue::String("{\"version\":\"1\"}".into())]).unwrap();
     let source=match script.properties.get(&"Source".into()) {Some(rbx_types::Variant::String(s))=>s.clone(),_=>panic!("source unavailable")};
-    let target=if source=="-- rustudio synchronization probe 🦊 é\nreturn 6\n" {"-- rustudio synchronization probe\nreturn 5\n"} else {"-- rustudio synchronization probe 🦊 é\nreturn 6\n"};
+    let target=if source=="-- MiguStudio synchronization probe 🦊 é\nreturn 6\n" {"-- MiguStudio synchronization probe\nreturn 5\n"} else {"-- MiguStudio synchronization probe 🦊 é\nreturn 6\n"};
     session.send_event(service,"LiveScriptingService".into(),"SendAtomicOperation".into(),rustudio_net::scripts::replace(1,&guid,&source,target)).unwrap();
     println!("atomic whole-script replacement queued");
     let mut rejected_stale=false;

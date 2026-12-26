@@ -1329,7 +1329,7 @@ impl MobileLayoutConfig {
     }
 
     pub fn config_path() -> PathBuf {
-        crate::paths::config().join("rustudio").join("mobile_layout.json")
+        crate::paths::config().join(crate::brand::DIR).join("mobile_layout.json")
     }
 
     /// Applies one-time schema migrations for persisted layouts loaded from disk/localStorage.

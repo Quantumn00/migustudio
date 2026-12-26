@@ -986,8 +986,8 @@ impl RustudioApp {
         });
         ed.init_native_plugin_suite();
         ed.info(format!(
-            "rustudio {} ready. Reflection database has {} classes.",
-            env!("CARGO_PKG_VERSION"),
+            "{} ready. Reflection database has {} classes.",
+            rustudio_core::brand::version_line(),
             doc::db().classes.len()
         ));
         let unseen_crashes = rustudio_core::crash::unseen_reports();
@@ -1163,7 +1163,7 @@ impl RustudioApp {
             }
             layout = Some(crate::layout_store::Saver::new(saved.as_ref()));
             // (plugin widgets' restore state beside layout.json)
-            crate::plugin_host::widgets_ui::set_persist_dir(Some(rustudio_core::paths::config().join("rustudio")));
+            crate::plugin_host::widgets_ui::set_persist_dir(Some(rustudio_core::paths::config().join(rustudio_core::brand::DIR)));
         }
         ed.game.show_core_gui = ed.ui.show_core_gui;
         strip_disabled_native_tabs(&mut dock, &mut panels, &ed);
@@ -4049,12 +4049,12 @@ impl Editor {
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
         {
             if self.terrain_ed.clipboard.is_some() && self.harness.selftest.is_none() {
-                ctx.copy_text("rustudio: terrain region copied".to_string());
+                ctx.copy_text("MiguStudio: terrain region copied".to_string());
             }
             return;
         }
         if !self.clipboard_in_os && self.clipboard.is_some() && self.harness.selftest.is_none() {
-            ctx.copy_text(format!("rustudio: {} object(s) copied", self.game.doc.selection.len()));
+            ctx.copy_text(format!("MiguStudio: {} object(s) copied", self.game.doc.selection.len()));
         }
     }
 
@@ -4314,7 +4314,7 @@ impl Editor {
             }
             // After an update or in-place reinstall the running file was renamed/unlinked: start the new one.
             let exe = crate::update::launch_exe()
-                .unwrap_or_else(|_| PathBuf::from("rustudio"));
+                .unwrap_or_else(|_| PathBuf::from(rustudio_core::brand::DIR));
             match std::process::Command::new(&exe).args(&args).spawn() {
                 Ok(_) => std::process::exit(0),
                 Err(e) => self.error(format!("Restart failed: couldn't start {}: {e}", exe.display())),
@@ -5355,7 +5355,7 @@ impl RustudioApp {
                 }
                 Err(_) => {
                     w.fails += 1;
-                    eprintln!("rustudio: panel window {} could not be shown ({} frames)", w.key, w.fails);
+                    eprintln!("MiguStudio: panel window {} could not be shown ({} frames)", w.key, w.fails);
                     ctx.request_repaint();
                     w.fails >= rustudio_core::mech::PANEL_WINDOW_MAX_FAILS
                 }
@@ -6877,6 +6877,9 @@ impl RustudioApp {
             finish_mobile_ime_and_clipboard(&ctx);
             self.watchdog.complete();
             return;
+        }
+        if crate::migu::migrate::offer_ui(&ctx, &ed.harness) {
+            ed.request(PendingAction::Restart);
         }
         // The Start Page replaces the editor's chrome until something opens.
         if ed.start_page_ui(ui) {
@@ -8546,12 +8549,12 @@ mod insert_gui_tests {
         );
         let ed = &mut app.ed;
         ed.new_place();
-        assert_eq!(ed.place_caption(""), "Baseplate - Rustudio");
+        assert_eq!(ed.place_caption(""), "Baseplate - MiguStudio");
         let ws = ed.game.doc.workspace().unwrap();
         ed.game.doc.insert(ws, InstanceBuilder::new("Part"));
-        assert_eq!(ed.place_caption(""), "• Baseplate - Rustudio");
+        assert_eq!(ed.place_caption(""), "• Baseplate - MiguStudio");
         ed.game.doc.mark_saved_at(ed.game.doc.place_revision);
-        assert_eq!(ed.place_caption(""), "Baseplate - Rustudio");
+        assert_eq!(ed.place_caption(""), "Baseplate - MiguStudio");
     }
 
     #[test]

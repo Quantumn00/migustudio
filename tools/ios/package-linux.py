@@ -307,7 +307,7 @@ def main():
         info.update(
             CFBundleExecutable="Rustudio",
             CFBundleName="Rustudio",
-            CFBundleIdentifier=os.getenv("IOS_BUNDLE_ID", "io.github.rippelz.rustudio"),
+            CFBundleIdentifier=os.getenv("IOS_BUNDLE_ID", "org.migustudio.app"),
             CFBundleShortVersionString=re.split("[-+]", version)[0],
             CFBundleVersion=os.getenv("IOS_BUILD_NUMBER", "1"),
             UIDeviceFamily=[1, 2],

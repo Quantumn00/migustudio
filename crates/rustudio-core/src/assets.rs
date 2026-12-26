@@ -77,7 +77,7 @@ pub fn content_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    let link = crate::paths::data().join("rustudio/content");
+    let link = crate::paths::data().join(crate::brand::DIR).join("content");
     if !link.exists() {
         // No link to a Studio install: Studio installed on this Mac, else
         // the copy rustudio downloaded.
@@ -95,7 +95,7 @@ pub fn cache_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    crate::paths::cache().join("rustudio")
+    crate::paths::cache().join(crate::brand::DIR)
 }
 
 /// `RUSTUDIO_OFFLINE=1` (FORK-PLAN §8.3): serve the disk cache and the
@@ -192,7 +192,7 @@ type PathMap = Mutex<Option<(PathBuf, std::time::SystemTime, Arc<HashMap<u64, Pa
 fn source_map() -> Option<Arc<HashMap<u64, PathBuf>>> {
     let sources = std::env::var("RUSTUDIO_ASSET_SOURCES")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| crate::paths::data().join("rustudio/asset-sources.json"));
+        .unwrap_or_else(|_| crate::paths::data().join(crate::brand::DIR).join("asset-sources.json"));
     static SOURCES: PathMap = Mutex::new(None);
     path_map(&SOURCES, &sources)
 }

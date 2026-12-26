@@ -215,7 +215,7 @@ fn git_sha() {
 }
 
 fn main() {
-    println!("cargo:rerun-if-changed=assets/icons/rustudio.ico");
+    println!("cargo:rerun-if-changed=assets/icons/migustudio.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         // Match Linux/macOS's 8 MiB default main-thread stack size so debug
         // builds and deep UI/renderer initialization don't overflow Windows's
@@ -228,7 +228,7 @@ fn main() {
         println!("cargo:rustc-link-arg-bins={stack_arg}");
         println!("cargo:rustc-link-arg-tests={stack_arg}");
         winresource::WindowsResource::new()
-            .set_icon("assets/icons/rustudio.ico")
+            .set_icon("assets/icons/migustudio.ico")
             .compile()
             .expect("compile Windows application icon");
     }

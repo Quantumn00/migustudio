@@ -10,7 +10,7 @@ use super::{artwork_badge, card, custom_thumb, grid, Do, Editor, Instant, Previe
 fn preview_path(file: &Path) -> PathBuf {
     let key = blake3::hash(file.as_os_str().as_encoded_bytes());
     rustudio_core::paths::cache()
-        .join("rustudio/recent-previews")
+        .join(rustudio_core::brand::DIR).join("recent-previews")
         .join(format!("{key}.png"))
 }
 

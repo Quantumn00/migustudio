@@ -10,15 +10,15 @@ name=$(basename "$2" .tar.gz)
 stage="$temp/$name"
 mkdir -p "$stage"
 trap 'rm -rf "$temp"' EXIT HUP INT TERM
-install -m 755 "$1" "$stage/rustudio"
+install -m 755 "$1" "$stage/migustudio"
 install -m 755 "$repo/install.sh" "$stage/install.sh"
-cp "$repo/api-dump.json" "$repo/README.md" "$stage/"
+cp "$repo/api-dump.json" "$repo/README.md" "$repo/CREDITS.md" "$stage/"
 for license in "$repo"/LICENSE*; do
     [ ! -f "$license" ] || cp "$license" "$stage/"
 done
 mkdir -p "$stage/assets/icons" "$stage/assets/linux"
-cp "$repo"/assets/icons/rustudio-*.png "$repo/assets/icons/rustudio.svg" "$stage/assets/icons/"
-cp "$repo/assets/linux/rustudio.desktop" "$stage/assets/linux/"
+cp "$repo"/assets/icons/migustudio-*.png "$repo/assets/icons/migustudio.svg" "$stage/assets/icons/"
+cp "$repo/assets/linux/migustudio.desktop" "$stage/assets/linux/"
 [ ! -d "$repo/plugins" ] || cp -R "$repo/plugins" "$stage/plugins"
 mkdir -p "$(dirname "$2")"
 tar -czf "$2" -C "$temp" "$name"

@@ -482,7 +482,7 @@ function escapeHtmlAttr(value) {
 function requestPublicOrigin(req) {
   const configured = process.env.PUBLIC_ORIGIN || process.env.MCP_PUBLIC_ORIGIN;
   if (configured) return String(configured).replace(/\/+$/, "");
-  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "web.rustudio.org")
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "web.migustudio.example")
     .split(",")[0]
     .trim();
   const protoHeader = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
@@ -648,7 +648,7 @@ function sendAndroidOembedJson(req, res, manifest) {
 
 const GH_RELEASES_URL =
   process.env.RUSTUDIO_RELEASES_API ||
-  "https://api.github.com/repos/rustudio-org/rustudio/releases?per_page=10";
+  "https://api.github.com/repos/Quantumn00/migustudio/releases?per_page=10";
 const GH_CACHE_TTL_MS = 5 * 60 * 1000;
 let ghReleasesCache = { fetchedAt: 0, releases: [], inflight: null };
 
@@ -675,7 +675,7 @@ async function fetchSha256Sums(url) {
   if (!url) return map;
   try {
     const resp = await fetch(url, {
-      headers: { "User-Agent": "rustudio-web/1.0" },
+      headers: { "User-Agent": "migustudio-web/1.0" },
       signal: AbortSignal.timeout(3500),
     });
     if (!resp.ok) return map;
@@ -695,7 +695,7 @@ async function refreshGithubReleases() {
       const resp = await fetch(GH_RELEASES_URL, {
         headers: {
           Accept: "application/vnd.github+json",
-          "User-Agent": "rustudio-web/1.0",
+          "User-Agent": "migustudio-web/1.0",
         },
         signal: AbortSignal.timeout(4000),
       });
@@ -727,13 +727,13 @@ async function refreshGithubReleases() {
         }
         if (!ios && Object.keys(android).length === 0) continue;
         const tag = String(rel.tag_name || "").trim();
-        const version = tag.replace(/^v/i, "");
+        const version = tag.replace(/^(migu-)?v/i, "");
         parsed.push({
           version,
           label: tag || `v${version}`,
           prerelease: Boolean(rel.prerelease),
           published_at: rel.published_at || "",
-          html_url: rel.html_url || "https://github.com/rustudio-org/rustudio/releases",
+          html_url: rel.html_url || "https://github.com/Quantumn00/migustudio/releases",
           notes: summarizeReleaseNotes(rel.body),
           android,
           ios,
@@ -810,7 +810,7 @@ async function buildMobileCatalog() {
         version_code: manifest.version_code || null,
         prerelease: false,
         published_at: manifest.published_at || "",
-        html_url: "https://github.com/rustudio-org/rustudio/releases",
+        html_url: "https://github.com/Quantumn00/migustudio/releases",
         notes: typeof manifest.notes === "string" ? manifest.notes : "",
         android: localApks,
         ios: null,

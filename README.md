@@ -1,15 +1,41 @@
 <p align="center">
-  <img src="assets/icons/rustudio-256.png" width="128" alt="rustudio icon">
+  <img src="assets/icons/migustudio-256.png" width="128" alt="MiguStudio icon">
 </p>
 
-<h1 align="center">rustudio</h1>
+<h1 align="center">MiguStudio</h1>
 
-<p align="center">
-  <a href="https://web.rustudio.org"><img src="https://img.shields.io/badge/Web-web.rustudio.org-26bdfd?logo=webassembly&logoColor=white" alt="Open Rustudio Web"></a>
-  <a href="https://web.rustudio.org/mobile"><img src="https://img.shields.io/badge/Mobile-Android%20%26%20iOS-3DDC84?logo=android&logoColor=white" alt="Download Rustudio for Android and iOS"></a>
-  <a href="https://discord.gg/pdVZpADpWr"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the rustudio Discord"></a>
-  <a href="https://ko-fi.com/beebit"><img src="https://img.shields.io/badge/Ko--fi-support%20rustudio-FF5E5B?logo=ko-fi&logoColor=white" alt="Support rustudio on Ko-fi"></a>
-</p>
+**A native editor for Roblox places and models on Linux, Windows, macOS, Android, iOS and the web.**
+
+> **MiguStudio is a modified version of [rustudio](https://github.com/rustudio-org/rustudio).**
+> The editor, engine, renderer and players are the work of the rustudio authors
+> and contributors. MiguStudio has been changed from the original since
+> December 2026, starting from rustudio v0.11.4: a new name and icon, its own
+> settings folders, and no connection to rustudio's servers. The git history
+> shows every change. It is not made or supported by the rustudio project, so
+> please report MiguStudio problems
+> [here](https://github.com/Quantumn00/migustudio/issues), not to them.
+>
+> Both are licensed under the [GNU GPL v3.0 only](LICENSE). Third-party work is
+> listed in [CREDITS.md](CREDITS.md).
+
+MiguStudio is in early development and has no release yet. Until it does, build it
+from source (below). [docs/MIGUSTUDIO.md](docs/MIGUSTUDIO.md) covers what differs from
+rustudio, coming from rustudio, and merging upstream changes.
+
+```sh
+git clone https://github.com/Quantumn00/migustudio
+cd migustudio
+cargo build --release --bin migustudio   # needs stable Rust
+./target/release/migustudio
+```
+
+To support the original project, see its
+[repository](https://github.com/rustudio-org/rustudio).
+
+---
+
+*What follows is the original rustudio README. "rustudio" there means the project
+MiguStudio is based on; its download links and web address belong to that project.*
 
 **A native Linux, Windows, macOS, Android, iOS & Web Roblox Studio, written in Rust.** Open, edit and save
 Roblox places, press Play and run them with real Luau, physics, characters

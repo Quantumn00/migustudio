@@ -89,7 +89,7 @@ export default {
     // Try Cloudflare edge cache first for non-Range requests.
     if (!hasRange) {
       for (const enc of candidates) {
-        const cacheUrl = new URL(`https://r2-cache.web.rustudio.org/v2/${enc || "raw"}/${key}`);
+        const cacheUrl = new URL(`https://r2-cache.web.migustudio.example/v2/${enc || "raw"}/${key}`);
         const cached = await cache.match(cacheUrl);
         if (cached) {
           const etag = cached.headers.get("ETag");
@@ -201,7 +201,7 @@ export default {
     // Cloudflare Cache API never decompresses and re-compresses the 69 MB WASM.
     if (!hasRange && status === 200 && obj.body) {
       const [clientBody, cacheBody] = obj.body.tee();
-      const cacheUrl = new URL(`https://r2-cache.web.rustudio.org/v2/${chosenEnc || "raw"}/${key}`);
+      const cacheUrl = new URL(`https://r2-cache.web.migustudio.example/v2/${chosenEnc || "raw"}/${key}`);
       const cacheHdrs = new Headers(headers);
       if (chosenEnc) {
         cacheHdrs.delete("Content-Encoding");

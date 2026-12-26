@@ -9976,7 +9976,7 @@ impl Editor {
                                                 .take(24)
                                                 .collect();
                                             let out = rustudio_core::paths::config()
-                                                .join("rustudio")
+                                                .join(rustudio_core::brand::DIR)
                                                 .join(format!("{safe_name}.rustudio-ui.json"));
                                             if let Some(parent) = out.parent() {
                                                 let _ = std::fs::create_dir_all(parent);

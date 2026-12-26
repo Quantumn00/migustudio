@@ -1468,7 +1468,7 @@ async fn receive_lane(
                 &tx,
                 &cancel,
                 LiveEvent::Notice(format!(
-                    "skipped a live update rustudio can't read yet (item {}); the session continues, but a change from a collaborator may be missing",
+                    "skipped a live update MiguStudio can't read yet (item {}); the session continues, but a change from a collaborator may be missing",
                     kinds.join(", ")
                 )),
             )
@@ -2917,7 +2917,7 @@ fn save_unknown_frame(schema: &[u8], frame: &[u8], kinds: &str) -> Option<std::p
                 .filter(|s| !s.is_empty())
                 .map(std::path::PathBuf::from)
                 .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".cache")))
-                .map(|d| d.join("rustudio"))
+                .map(|d| d.join(rustudio_core::brand::DIR))
         })?
         .join("tc-unknown");
     std::fs::create_dir_all(&dir).ok()?;

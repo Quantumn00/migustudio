@@ -171,7 +171,7 @@ pub fn permissions_file() -> PathBuf {
         return PathBuf::from(p);
     }
     rustudio_core::paths::config()
-        .join("rustudio")
+        .join(rustudio_core::brand::DIR)
         .join("addon-permissions.json")
 }
 

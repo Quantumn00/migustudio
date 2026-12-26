@@ -1,0 +1,23 @@
+name: MiguStudio check
+
+# Runs on MiguStudio's working branches; ci.yml covers main and pull requests.
+on:
+  push:
+    branches: ['feat/**', main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migustudio-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  brand:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/migu/rebrand.py --check

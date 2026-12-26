@@ -9,17 +9,17 @@ binding = "STATIC_BUCKET"
 bucket_name = "rustudio-web-static"
 
 [[routes]]
-pattern = "web.rustudio.org/rustudio-web-*"
-zone_name = "rustudio.org"
+pattern = "web.migustudio.example/rustudio-web-*"
+zone_name = "migustudio.example"
 
 [[routes]]
-pattern = "web.rustudio.org/studio-*"
-zone_name = "rustudio.org"
+pattern = "web.migustudio.example/studio-*"
+zone_name = "migustudio.example"
 
 [[routes]]
-pattern = "web.rustudio.org/DataModelPatch.rbxm"
-zone_name = "rustudio.org"
+pattern = "web.migustudio.example/DataModelPatch.rbxm"
+zone_name = "migustudio.example"
 
 [[routes]]
-pattern = "web.rustudio.org/rbx-assets/*"
-zone_name = "rustudio.org"
+pattern = "web.migustudio.example/rbx-assets/*"
+zone_name = "migustudio.example"

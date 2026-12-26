@@ -7,6 +7,7 @@
 //! it for 12 hours. `RUSTUDIO_NO_UPDATE_CHECK=1` turns the check off;
 //! `RUSTUDIO_UPDATE_URL` points it at another release feed (for testing).
 
+use rustudio_core::brand;
 use rustudio_engine::theme;
 use egui::{Align2, RichText};
 use sha2::{Digest, Sha256};
@@ -14,12 +15,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-/// GitHub's latest release: never a draft or a pre-release, so a stable
-/// build is only ever offered stable releases.
-const FEED: &str = "https://api.github.com/repos/rustudio-org/rustudio/releases/latest";
-/// Android early-release beta manifest hosted on web.rustudio.org.
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
-const ANDROID_FEED: &str = "https://web.rustudio.org/android/latest.json";
+/// MiguStudio's own releases, never upstream's: those would replace this app
+/// with rustudio.
+use rustudio_core::brand::UPDATE_FEED as FEED;
+#[cfg(target_os = "android")]
+use rustudio_core::brand::ANDROID_UPDATE_FEED as ANDROID_FEED;
 const SNOOZE: Duration = Duration::from_secs(12 * 3600);
 
 #[derive(Clone)]
@@ -183,7 +183,7 @@ impl Updater {
         }
         let mut action = Action::None;
         let mut close = false;
-        let ours = env!("CARGO_PKG_VERSION");
+        let ours = brand::VERSION;
         let screen = ctx.content_rect();
         let touch = rustudio_core::rustudio_settings::touch_device() || cfg!(target_os = "android");
         let portrait = screen.height() > screen.width();
@@ -228,7 +228,7 @@ impl Updater {
                         // Header: logo, title and subtitle, close.
                         let (title, subtitle) = match &stage {
                             Stage::Checking { .. } => ("Checking for updates…".to_string(), format!("Current version {ours}")),
-                            Stage::UpToDate(_) => ("You're up to date".to_string(), format!("Rustudio {ours} is the latest build.")),
+                            Stage::UpToDate(_) => ("You're up to date".to_string(), format!("MiguStudio {ours} is the latest build.")),
                             Stage::Available(r) => {
                                 let sub = if r.version_code > 0 && r.version == ours {
                                     format!("{ours} (build {})", r.version_code)
@@ -247,7 +247,7 @@ impl Updater {
                                 if cfg!(target_os = "android") {
                                     format!("Confirm Android's prompt to install {}.", r.version)
                                 } else {
-                                    format!("{} starts when rustudio restarts.", r.version)
+                                    format!("{} starts when MiguStudio restarts.", r.version)
                                 },
                             ),
                             Stage::Failed(..) => ("Update failed".to_string(), "Nothing was changed.".to_string()),
@@ -464,7 +464,7 @@ fn spawn_check(stage: Arc<Mutex<Stage>>, manual: bool) {
         .name("update check".into())
         .spawn(move || {
             remove_leftovers();
-            let next = match check() {
+            let next = match check().or_else(|e| if no_release_yet(&e) { Ok(None) } else { Err(e) }) {
                 Ok(Some(r)) => Stage::Available(r),
                 Ok(None) => {
                     if manual {
@@ -491,7 +491,7 @@ fn agent() -> ureq::Agent {
     rustudio_account::http::agent_with_config(
         ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(600)))
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(rustudio_core::brand::USER_AGENT)
             .build(),
     )
 }
@@ -535,8 +535,19 @@ struct Version {
     pre: (u8, u64),
 }
 
+/// The version in a release tag: `migu-v1.2.3` and `v1.2.3` are `1.2.3`.
+fn plain_version(tag: &str) -> &str {
+    tag.strip_prefix(brand::TAG_PREFIX).unwrap_or(tag).trim_start_matches('v')
+}
+
+/// GitHub answers 404 while a repository has no release yet: nothing to
+/// offer, not a failure.
+fn no_release_yet(error: &str) -> bool {
+    error.contains("status: 404")
+}
+
 fn version_of(tag: &str) -> Option<Version> {
-    let tag = tag.trim().trim_start_matches('v');
+    let tag = plain_version(tag.trim());
     let tag = tag.split('+').next()?;
     let (core, pre) = match tag.split_once('-') {
         Some((core, pre)) => (core, Some(pre)),
@@ -588,8 +599,8 @@ fn check() -> Result<Option<Release>, String> {
         let url = std::env::var("RUSTUDIO_UPDATE_URL").unwrap_or_else(|_| FEED.into());
         let feed: serde_json::Value = serde_json::from_slice(&get(&url)?).map_err(|e| format!("{url}: {e}"))?;
         let tag = feed["tag_name"].as_str().ok_or("release without tag_name")?;
-        let (Some(latest), Some(ours)) = (version_of(tag), version_of(env!("CARGO_PKG_VERSION"))) else {
-            return Err(format!("can't compare versions {tag} and {}", env!("CARGO_PKG_VERSION")));
+        let (Some(latest), Some(ours)) = (version_of(tag), version_of(brand::VERSION)) else {
+            return Err(format!("can't compare versions {tag} and {}", brand::VERSION));
         };
         // A feed that does list a pre-release (RUSTUDIO_UPDATE_URL) offers it
         // only to someone already on a pre-release.
@@ -608,8 +619,8 @@ fn check() -> Result<Option<Release>, String> {
         let asset = asset_suffix().and_then(|suf| assets.iter().find(|(n, _)| n.ends_with(suf)).cloned());
         let sums = assets.iter().find(|(n, _)| n == "SHA256SUMS").map(|(_, u)| u.clone());
         Ok(Some(Release {
-            version: tag.trim_start_matches('v').to_string(),
-            page: feed["html_url"].as_str().unwrap_or("https://github.com/rustudio-org/rustudio/releases").to_string(),
+            version: plain_version(tag).to_string(),
+            page: feed["html_url"].as_str().unwrap_or(brand::RELEASES_URL).to_string(),
             version_code: 0,
             notes: None,
             asset,
@@ -625,7 +636,7 @@ fn check_android() -> Result<Option<Release>, String> {
     let feed: serde_json::Value = serde_json::from_slice(&get(&url)?).map_err(|e| format!("{url}: {e}"))?;
     let remote_ver_str = feed["version"].as_str().ok_or("manifest missing version")?;
     let remote_code = feed["version_code"].as_u64().unwrap_or(0);
-    let local_ver_str = env!("CARGO_PKG_VERSION");
+    let local_ver_str = brand::VERSION;
     let local_code = rustudio_core::android_ffi::app_version_code();
     let (Some(latest), Some(ours)) = (version_of(remote_ver_str), version_of(local_ver_str)) else {
         return Err(format!("can't compare versions {remote_ver_str} and {local_ver_str}"));
@@ -646,7 +657,7 @@ fn check_android() -> Result<Option<Release>, String> {
         .or_else(|| (abi == "arm64-v8a").then(|| apks.get("arm64-v8a")).flatten());
     let (asset, sha256) = match entry {
         Some(e) => {
-            let name = e["name"].as_str().unwrap_or("rustudio-update.apk").to_string();
+            let name = e["name"].as_str().unwrap_or("migustudio-update.apk").to_string();
             let dl_url = e["url"].as_str().map(str::to_string);
             let sum = e["sha256"].as_str().map(|s| s.trim().to_ascii_lowercase());
             (dl_url.map(|u| (name, u)), sum)
@@ -654,7 +665,7 @@ fn check_android() -> Result<Option<Release>, String> {
         None => (None, None),
     };
     Ok(Some(Release {
-        version: remote_ver_str.trim_start_matches('v').to_string(),
+        version: plain_version(remote_ver_str).to_string(),
         page: feed["page"].as_str().unwrap_or("").to_string(),
         version_code: remote_code,
         notes: feed["notes"].as_str().map(str::to_string),
@@ -696,7 +707,7 @@ fn source_build() -> bool {
 }
 
 fn snooze_file() -> PathBuf {
-    rustudio_core::paths::config().join("rustudio").join("update-dismissed")
+    rustudio_core::paths::config().join(rustudio_core::brand::DIR).join("update-dismissed")
 }
 
 fn now() -> u64 {
@@ -721,14 +732,14 @@ fn snooze() {
 /// The folder whose contents an update replaces: the `.app` bundle on macOS,
 /// else the executable's folder.
 fn install_root() -> Result<PathBuf, String> {
-    let exe = std::env::current_exe().and_then(|e| e.canonicalize()).map_err(|e| format!("can't find rustudio's own file: {e}"))?;
+    let exe = std::env::current_exe().and_then(|e| e.canonicalize()).map_err(|e| format!("can't find MiguStudio's own file: {e}"))?;
     if cfg!(target_os = "macos") {
         exe.ancestors()
             .find(|p| p.extension().is_some_and(|x| x == "app"))
             .map(Path::to_path_buf)
-            .ok_or_else(|| "rustudio isn't running from an .app bundle".into())
+            .ok_or_else(|| "MiguStudio isn't running from an .app bundle".into())
     } else {
-        exe.parent().map(Path::to_path_buf).ok_or_else(|| "rustudio's folder is unknown".into())
+        exe.parent().map(Path::to_path_buf).ok_or_else(|| "MiguStudio's folder is unknown".into())
     }
 }
 
@@ -780,7 +791,7 @@ fn install(r: &Release, progress: &Progress) -> Result<PathBuf, String> {
         return Err(format!("{name}: checksum mismatch, nothing was changed"));
     }
     // Unpack next to the install so the final renames stay on one disk.
-    let stage = root.parent().ok_or("no folder above the install")?.join(format!(".rustudio-update-{}", std::process::id()));
+    let stage = root.parent().ok_or("no folder above the install")?.join(format!(".{}-update-{}", brand::DIR, std::process::id()));
     let _ = std::fs::remove_dir_all(&stage);
     std::fs::create_dir_all(&stage).map_err(|e| format!("can't write next to {}: {e}", root.display()))?;
     let result = unpack_and_swap(&data, &name, &stage, &root);
@@ -805,9 +816,10 @@ fn unpack_and_swap(data: &[u8], name: &str, stage: &Path, root: &Path) -> Result
         Err(e) => return Err(format!("can't run the unpacker: {e}")),
     }
     if cfg!(target_os = "macos") {
-        let new_app = out.join("rustudio.app");
+        let app = format!("{}.app", brand::NAME);
+        let new_app = out.join(&app);
         if !new_app.is_dir() {
-            return Err(format!("{name} has no rustudio.app"));
+            return Err(format!("{name} has no {app}"));
         }
         let old = root.with_extension("app.old");
         let _ = std::fs::remove_dir_all(&old);
@@ -816,7 +828,7 @@ fn unpack_and_swap(data: &[u8], name: &str, stage: &Path, root: &Path) -> Result
             let _ = std::fs::rename(&old, root);
             return Err(format!("can't put the new app in place: {e}"));
         }
-        return Ok(root.join("Contents/MacOS/rustudio"));
+        return Ok(root.join("Contents/MacOS").join(brand::DIR));
     }
     // Linux / Windows: one folder holding the executable and its data files.
     let folder = std::fs::read_dir(&out)
@@ -825,7 +837,7 @@ fn unpack_and_swap(data: &[u8], name: &str, stage: &Path, root: &Path) -> Result
         .map(|e| e.path())
         .find(|p| p.is_dir())
         .ok_or_else(|| format!("{name} has no folder inside"))?;
-    let exe_name = if cfg!(windows) { "rustudio.exe" } else { "rustudio" };
+    let exe_name = if cfg!(windows) { "migustudio.exe" } else { brand::DIR };
     if !folder.join(exe_name).is_file() {
         return Err(format!("{name} has no {exe_name}"));
     }
@@ -899,6 +911,16 @@ mod tests {
     }
 
     #[test]
+    fn migustudio_tags_and_feeds() {
+        assert_eq!(version_of("migu-v1.2.3").map(|v| v.core), Some([1, 2, 3]));
+        assert_eq!(plain_version("migu-v1.0.0-rc.1"), "1.0.0-rc.1");
+        assert!(version_of("migu-v1.0.0") > version_of(brand::VERSION));
+        assert!(no_release_yet(&format!("{FEED}: http status: 404")));
+        assert!(!no_release_yet("http status: 500"));
+        assert!(!FEED.contains("rustudio-org"));
+    }
+
+    #[test]
     fn pre_releases_compare() {
         let v = |s: &str| version_of(s).unwrap();
         assert_eq!(v("0.3.3-alpha.1").core, [0, 3, 3]);
@@ -919,7 +941,7 @@ mod tests {
         assert!(v("v0.4.0") > v("0.3.3-alpha.1"));
         assert!(v("v0.3.2") <= v("0.3.2"));
         // This build's own version parses, whatever its suffix.
-        assert!(version_of(env!("CARGO_PKG_VERSION")).is_some());
+        assert!(version_of(brand::VERSION).is_some());
     }
 
     #[cfg(unix)]

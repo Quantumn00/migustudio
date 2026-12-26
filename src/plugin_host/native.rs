@@ -247,7 +247,7 @@ impl SuitePrefs {
         }
         #[cfg(not(target_arch = "wasm32"))]
         rustudio_core::paths::config()
-            .join("rustudio")
+            .join(rustudio_core::brand::DIR)
             .join("plugin_suite.json")
     }
 

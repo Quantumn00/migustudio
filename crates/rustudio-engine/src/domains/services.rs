@@ -4313,7 +4313,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     rs.set(
         "diag",
         lua.create_function(|_, text: String| {
-            eprintln!("rustudio: {text}");
+            eprintln!("MiguStudio: {text}");
             Ok(())
         })?,
     )?;
@@ -4812,7 +4812,7 @@ fn ugs_settings_path() -> Option<std::path::PathBuf> {
     {
         return None;
     }
-    Some(rustudio_core::paths::config().join("rustudio/user-game-settings.json"))
+    Some(rustudio_core::paths::config().join(rustudio_core::brand::DIR).join("user-game-settings.json"))
 }
 
 /// UserGameSettings the escape menu saves across Play sessions. MasterVolume,

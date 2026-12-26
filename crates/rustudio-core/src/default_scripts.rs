@@ -99,7 +99,7 @@ pub fn studio_dirs() -> Vec<PathBuf> {
         }
     }
     // The person's content link usually points 's own content/.
-    if let Ok(target) = std::fs::canonicalize(crate::paths::data().join("rustudio/content")) {
+    if let Ok(target) = std::fs::canonicalize(crate::paths::data().join(crate::brand::DIR).join("content")) {
         if let Some(root) = target.parent() {
             if has(root) {
                 push(root.to_path_buf());
@@ -116,7 +116,7 @@ pub fn studio_dirs() -> Vec<PathBuf> {
             push(d);
         }
     }
-    let bundled = crate::paths::data().join("rustudio/studio");
+    let bundled = crate::paths::data().join(crate::brand::DIR).join("studio");
     if has(&bundled) {
         push(bundled);
     }
@@ -533,7 +533,7 @@ pub fn insert_player_scripts(doc: &mut Document) -> Result<Vec<&'static str>, St
 /// Exposes `:GetControls()` (`:Enable()/:Disable()/:GetMoveVector()`) and
 /// `:GetCameras()`, drives `Humanoid:Move()` from keyboard + touch thumbstick/jump,
 /// and provides a basic follow camera while `CameraType == Custom`.
-const FALLBACK_PLAYER_MODULE: &str = r#"-- rustudio built-in fallback PlayerModule when Studio content is unavailable.
+const FALLBACK_PLAYER_MODULE: &str = r#"-- MiguStudio built-in fallback PlayerModule when Studio content is unavailable.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -910,7 +910,7 @@ pub fn insert_fallback_player_scripts(doc: &mut Document) -> Vec<&'static str> {
 /// all without the content, nothing required the fork, and its camera and
 /// controls never ran while the engine's keyboard stand-in moved the character.
 pub const PLAYER_SCRIPTS_LOADER: &str = "\
--- rustudio: stands in for Roblox's PlayerScriptsLoader, which the client\n\
+-- MiguStudio: stands in for Roblox's PlayerScriptsLoader, which the client\n\
 -- adds beside PlayerModule. Requiring the module once starts its camera\n\
 -- and control modules.\n\
 local playerModule = script.Parent:WaitForChild(\"PlayerModule\")\n\
@@ -936,7 +936,7 @@ fn insert_own_loader(doc: &mut Document) -> Vec<&'static str> {
 }
 
 const SA_FALLBACK_PLAYER_MODULE: &str = "\
--- rustudio built-in fallback PlayerModule when Studio content is unavailable
+-- MiguStudio built-in fallback PlayerModule when Studio content is unavailable
 -- in an AuthorityMode = Server place (mobile / standalone desktop).
 local PlayerModule = {}
 local Controls = {}

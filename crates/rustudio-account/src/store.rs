@@ -4,7 +4,7 @@
 use crate::{Error, Result};
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-const SERVICE: &str = "rustudio";
+const SERVICE: &str = crate::brand::DIR;
 const API_KEY_USER: &str = "roblox-open-cloud-api-key";
 /// Left behind by OAuth sign-in before the cookie session; removed on sight.
 const OLD_OAUTH_USER: &str = "roblox-oauth-tokens";
@@ -145,7 +145,7 @@ fn local_secret_path(user: &str) -> std::path::PathBuf {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
         .collect();
-    base.join("rustudio").join("secrets").join(safe)
+    base.join(crate::brand::DIR).join("secrets").join(safe)
 }
 
 #[cfg(all(unix, not(any(target_os = "macos", target_os = "ios", target_os = "android"))))]
@@ -311,7 +311,7 @@ fn mobile_secret_path(user: &str) -> std::path::PathBuf {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
         .collect();
-    base.join("rustudio").join("secrets").join(safe)
+    base.join(crate::brand::DIR).join("secrets").join(safe)
 }
 
 /// The secret stored for `user` under service `rustudio`, if any. Raw

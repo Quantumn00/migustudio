@@ -2107,7 +2107,7 @@ impl SelfTest {
                             });
                             s.game.input.clicks.push((b, Vec3::new(6.0, 2.0, 0.0), 1));
                         }
-                        24 => s.game.input.chat.push("hello rustudio".into()),
+                        24 => s.game.input.chat.push("hello MiguStudio".into()),
                         28 => s.game.input.slots.push(0),
                         40 => {
                             s.game.input.buttons.push((1, true));
@@ -2119,7 +2119,7 @@ impl SelfTest {
                 let want = [
                     "clicked by Player",
                     "hover Player",
-                    "chat hello rustudio",
+                    "chat hello MiguStudio",
                     "equipped Wand",
                     "activated Wand",
                     "sound ended",

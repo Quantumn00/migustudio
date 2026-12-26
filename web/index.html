@@ -7,12 +7,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Rustudio" />
-  <title>Rustudio Web</title>
-  <link data-trunk rel="icon" href="../assets/icons/rustudio-256.png" />
+  <meta name="apple-mobile-web-app-title" content="MiguStudio" />
+  <title>MiguStudio Web</title>
+  <link data-trunk rel="icon" href="../assets/icons/migustudio-256.png" />
   <link data-trunk rel="copy-file" href="apple-touch-icon.png" />
   <link data-trunk rel="copy-file" href="manifest.webmanifest" />
-  <link data-trunk rel="copy-file" href="../assets/icons/rustudio-512.png" />
+  <link data-trunk rel="copy-file" href="../assets/icons/migustudio-512.png" />
   <link data-trunk rel="copy-file" href="android-og.png" />
   <link data-trunk rel="inline" type="js" href="script-editor.js" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -2129,14 +2129,14 @@
             '<p>This browser does not support required WebAssembly features (<code>exnref</code> / <code>simd128</code>).</p>' +
             '<p>Update to <strong>Chrome / Edge 137+</strong>, <strong>Firefox 131+</strong>, or <strong>Safari 18.4+</strong> — or use the native desktop app.</p>';
           let actionsHtml =
-            '<a class="error-btn" href="https://rustudio.org" target="_blank" rel="noopener">Download Desktop App</a>' +
+            '<a class="error-btn" href="https://github.com/Quantumn00/migustudio/releases" target="_blank" rel="noopener">Download Desktop App</a>' +
             '<a class="error-btn secondary" href="#" id="rsw_reload_btn">Reload</a>';
 
           if (isIos) {
-            heading = "Update iOS to use Rustudio Web";
+            heading = "Update iOS to use MiguStudio Web";
             bodyHtml =
-              '<p>Rustudio Web requires <strong>iOS / iPadOS 18.4 or newer</strong> (all browsers on iPhone &amp; iPad use the system Safari engine).</p>' +
-              '<p>Update in <strong>Settings → General → Software Update</strong>, or install the native Rustudio iOS app (supports <strong>iOS 15+</strong>).</p>';
+              '<p>MiguStudio Web requires <strong>iOS / iPadOS 18.4 or newer</strong> (all browsers on iPhone &amp; iPad use the system Safari engine).</p>' +
+              '<p>Update in <strong>Settings → General → Software Update</strong>, or install the native MiguStudio iOS app (supports <strong>iOS 15+</strong>).</p>';
             actionsHtml =
               '<a class="error-btn" href="/mobile">Download Native iOS App (iOS 15+)</a>' +
               '<a class="error-btn secondary" href="#" id="rsw_reload_btn">Reload</a>';
@@ -2513,7 +2513,7 @@
         const msg = err && (err.message || String(err)) || "Unknown error";
         overlay.innerHTML =
           '<div class="error-box">' +
-            '<h2>Failed to load Rustudio Web</h2>' +
+            '<h2>Failed to load MiguStudio Web</h2>' +
             '<p>The WebAssembly download was interrupted or failed. Check your connection and try again.</p>' +
             '<pre></pre>' +
             '<div class="error-actions">' +
@@ -2675,7 +2675,7 @@
 
     // Prevent browser default hotkeys (bookmark Ctrl+D, find Ctrl+F/G, view-source
     // Ctrl+U, address bar Ctrl+L, history Ctrl+H, rotate Ctrl+R, tab switch
-    // Ctrl+1..4/9, F5 Play, plus any custom user shortcuts) so Rustudio shortcuts
+    // Ctrl+1..4/9, F5 Play, plus any custom user shortcuts) so MiguStudio shortcuts
     // reach egui cleanly, while keeping clipboard (Ctrl+C/V/X), hard reload
     // (Ctrl+Shift+R), and DevTools (F12 / Ctrl+Shift+I/J/C) working.
     let rswCustomShortcuts = [];
@@ -2996,7 +2996,7 @@
     };
     window.__rswShareText = (title, text) => {
       if (navigator.share) {
-        navigator.share({ title: title || "Rustudio Layout", text }).catch(() => {});
+        navigator.share({ title: title || "MiguStudio Layout", text }).catch(() => {});
         return true;
       }
       window.__rswCopyText(text);
@@ -3022,7 +3022,7 @@
       window.__rswAuthMode = () => state;
       // Avoid burning a Cloudflare Worker invocation on every page load on the
       // official hosted origin where `/__rbx/` is always mounted.
-      if (h === "web.rustudio.org") {
+      if (h === "web.migustudio.example") {
         return;
       }
       const healthCacheKey = "rustudio_rbx_health_v1:" + location.origin;
@@ -3310,7 +3310,7 @@
       const sep = base.includes("?") ? "&" : "?";
       return `${base}${sep}host=${encodeURIComponent(String(host))}&port=${encodeURIComponent(String(port))}`;
     };
-    // Persistent IndexedDB blob store for Rustudio Web plugins (local .lua/.rbxm/.rbxmx
+    // Persistent IndexedDB blob store for MiguStudio Web plugins (local .lua/.rbxm/.rbxmx
     // uploads and downloaded Creator Store .rbxm files). Preloads immediately on page
     // startup so WASM hydrates its virtual plugin store with zero async wait on reads.
     (() => {
@@ -3635,7 +3635,7 @@
   <canvas id="rustudio_canvas"></canvas>
   <div id="loading_overlay">
     <div class="spinner"></div>
-    <div><strong>Loading Rustudio Web…</strong></div>
+    <div><strong>Loading MiguStudio Web…</strong></div>
     <div class="subtitle">Initializing WebAssembly &amp; WebGPU / WebGL2</div>
     <div class="progress-wrap" id="loading_progress_wrap">
       <div class="progress-track"><div class="progress-fill" id="loading_bar"></div></div>

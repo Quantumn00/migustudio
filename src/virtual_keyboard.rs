@@ -30,9 +30,9 @@ pub const MAX_PINNED_KEYS: usize = 8;
 pub const DEFAULT_PINNED_KEYS: &[&str] = &["R", "T", "Space", "Delete", "Escape"];
 
 #[cfg(target_arch = "wasm32")]
-const VIRTUAL_KEYBOARD_MOBILE_STORAGE_KEY: &str = "rustudio_mobile_virtual_keyboard_v1";
+const VIRTUAL_KEYBOARD_MOBILE_STORAGE_KEY: &str = "migustudio_mobile_virtual_keyboard_v1";
 #[cfg(target_arch = "wasm32")]
-const VIRTUAL_KEYBOARD_DESKTOP_STORAGE_KEY: &str = "rustudio_desktop_virtual_keyboard_v1";
+const VIRTUAL_KEYBOARD_DESKTOP_STORAGE_KEY: &str = "migustudio_desktop_virtual_keyboard_v1";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum VirtualModifier {
@@ -494,7 +494,7 @@ fn virtual_keyboard_config_path(mobile_ui: bool) -> std::path::PathBuf {
     } else {
         "desktop_virtual_keyboard.json"
     };
-    rustudio_core::paths::config().join("rustudio").join(file)
+    rustudio_core::paths::config().join(rustudio_core::brand::DIR).join(file)
 }
 
 #[cfg(not(target_arch = "wasm32"))]

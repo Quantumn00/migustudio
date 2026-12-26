@@ -3,9 +3,7 @@
 use egui::{Painter, Rect, Sense, Vec2};
 
 /// The same embedded artwork is used in the chrome and native window icon.
-const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/rustudio-256.png");
-/// Compact 64x64 December logo variant (~8 KB) used for the corner logo and window icon.
-const CHRISTMAS_LOGO_PNG: &[u8] = include_bytes!("../assets/icons/rustudio-christmas-64.png");
+const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/migustudio-256.png");
 
 /// Recolor the regular app icon for the menu. Preserve its silhouette and
 /// use the original shading as opacity so the eyes and tile edges stay visible.
@@ -17,7 +15,7 @@ pub fn paint_menu_logo(p: &Painter, badge: Rect) {
         rustudio_engine::theme::text()
     };
     paint_logo_texture(p, r, "rustudio-menu-logo", tint, || {
-        let mut icon = image::load_from_memory(LOGO_PNG).expect("embedded Rustudio icon").to_rgba8();
+        let mut icon = image::load_from_memory(LOGO_PNG).expect("embedded MiguStudio icon").to_rgba8();
         for pixel in icon.pixels_mut() {
             let [r, g, b, a] = pixel.0;
             let value = r.max(g).max(b);
@@ -71,9 +69,8 @@ pub fn logo(ui: &mut egui::Ui, size: f32) {
 
 /// RGBA pixels of the logo for the window icon.
 pub fn logo_rgba(size: u32) -> Vec<u8> {
-    let bytes = if crate::christmas::is_active() { CHRISTMAS_LOGO_PNG } else { LOGO_PNG };
-    let image = image::load_from_memory(bytes)
-        .expect("embedded Rustudio icon must be a valid PNG")
+    let image = image::load_from_memory(LOGO_PNG)
+        .expect("embedded MiguStudio icon must be a valid PNG")
         .to_rgba8();
     if image.width() == size && image.height() == size {
         return image.into_raw();

@@ -69,14 +69,14 @@ impl Entry {
 pub fn prefs_file() -> PathBuf {
     match std::env::var_os("RUSTUDIO_TEMPLATE_PREFS") {
         Some(p) => PathBuf::from(p),
-        None => rustudio_core::paths::config().join("rustudio").join("templates.json"),
+        None => rustudio_core::paths::config().join(rustudio_core::brand::DIR).join("templates.json"),
     }
 }
 
 fn store_dir() -> PathBuf {
     match std::env::var_os("RUSTUDIO_TEMPLATE_PREFS") {
         Some(p) => PathBuf::from(p).with_extension("d"),
-        None => rustudio_core::paths::data().join("rustudio").join("templates"),
+        None => rustudio_core::paths::data().join(rustudio_core::brand::DIR).join("templates"),
     }
 }
 
@@ -86,7 +86,7 @@ impl TemplatePrefs {
         {
             return web_sys::window()
                 .and_then(|w| w.local_storage().ok().flatten())
-                .and_then(|s| s.get_item("rustudio_template_prefs_v1").ok().flatten())
+                .and_then(|s| s.get_item("migustudio_template_prefs_v1").ok().flatten())
                 .and_then(|t| serde_json::from_str(&t).ok())
                 .unwrap_or_default();
         }
@@ -99,7 +99,7 @@ impl TemplatePrefs {
         {
             if let Some(s) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
                 let text = serde_json::to_string(self).map_err(|e| e.to_string())?;
-                let _ = s.set_item("rustudio_template_prefs_v1", &text);
+                let _ = s.set_item("migustudio_template_prefs_v1", &text);
             }
             return Ok(());
         }

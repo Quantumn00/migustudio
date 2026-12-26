@@ -2301,7 +2301,7 @@ fn now_iso() -> String {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn persist_path() -> Option<PathBuf> {
-    Some(dirs::config_dir()?.join("rustudio").join("asset_manager.json"))
+    Some(dirs::config_dir()?.join(rustudio_core::brand::DIR).join("asset_manager.json"))
 }
 
 #[cfg(not(target_arch = "wasm32"))]

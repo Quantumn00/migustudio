@@ -196,7 +196,7 @@ pub struct DraggerSettings {
 
 fn path() -> PathBuf {
     let base = rustudio_core::paths::config();
-    base.join("rustudio").join("layout.json")
+    base.join(rustudio_core::brand::DIR).join("layout.json")
 }
 
 impl Harness {
@@ -249,14 +249,14 @@ pub fn load() -> Option<Layout> {
     #[cfg(target_arch = "wasm32")]
     let text = web_sys::window()
         .and_then(|w| w.local_storage().ok().flatten())
-        .and_then(|s| s.get_item("rustudio_layout_v1").ok().flatten())?;
+        .and_then(|s| s.get_item("migustudio_layout_v1").ok().flatten())?;
     #[cfg(not(target_arch = "wasm32"))]
     let text = std::fs::read_to_string(path()).ok()?;
     match serde_json::from_str::<Layout>(&text) {
         Ok(l) if l.version == VERSION => Some(l),
         Ok(_) => None,
         Err(e) => {
-            eprintln!("rustudio: ignoring {}: {e}", path().display());
+            eprintln!("MiguStudio: ignoring {}: {e}", path().display());
             None
         }
     }
@@ -559,7 +559,7 @@ impl Saver {
         #[cfg(target_arch = "wasm32")]
         {
             if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
-                if storage.set_item("rustudio_layout_v1", &text).is_ok() {
+                if storage.set_item("migustudio_layout_v1", &text).is_ok() {
                     self.last = Some(text);
                 }
             }

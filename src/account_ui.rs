@@ -24,7 +24,7 @@ pub(crate) use destination::Picker;
 enum AuthHostMode {
     /// Static web build with no `/__rbx/` proxy reachable.
     StaticUnavailable,
-    /// Publicly hosted web build with `/__rbx/` proxy (e.g. web.rustudio.org):
+    /// Publicly hosted web build with `/__rbx/` proxy (self-hosted):
     /// `.ROBLOSECURITY` cookie sign-in only (Roblox Quick Sign-in requires same network).
     HostedCookieOnly,
     /// Desktop, Android, or locally hosted web (`localhost` / LAN / Tailscale with proxy):
@@ -219,7 +219,7 @@ impl Editor {
                 ui.label(
                     RichText::new(
                         "Roblox sign-in isn't available on static hosting without a proxy service. \
-                         You can still open local .rbxl/.rbxlx files here, or use web.rustudio.org / self-host locally to sign in.",
+                         You can still open local .rbxl/.rbxlx files here, or self-host MiguStudio Web with its proxy to sign in.",
                     )
                     .size(12.0)
                     .color(theme::text_dim()),

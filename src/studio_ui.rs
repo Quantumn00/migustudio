@@ -352,7 +352,7 @@ pub const MAX_RECENT_FILES: usize = 100;
 
 fn recent_file() -> PathBuf {
     let base = rustudio_core::paths::config();
-    base.join("rustudio").join("recent.txt")
+    base.join(rustudio_core::brand::DIR).join("recent.txt")
 }
 
 fn parse_recent_lines(text: &str) -> Vec<PathBuf> {
@@ -446,8 +446,8 @@ pub const FILE: &[M] = &[
     S,
     I("Open Auto Saves", "", "auto_saves"),
     S,
-    I("About rustudio", "", "about"),
-    I("Restart rustudio", "", "restart"),
+    I("About MiguStudio", "", "about"),
+    I("Restart MiguStudio", "", "restart"),
     S,
     I("Exit", "", "exit"),
 ];

@@ -216,7 +216,7 @@ fn write_android_logcat(level: ::log::Level, target: &str, text: &str) {
     if let Ok(c_msg) = std::ffi::CString::new(msg.replace('\0', " ")) {
         // SAFETY: both pointers are valid NUL-terminated C strings.
         unsafe {
-            __android_log_write(prio, c"Rustudio".as_ptr(), c_msg.as_ptr());
+            __android_log_write(prio, c"MiguStudio".as_ptr(), c_msg.as_ptr());
         }
     }
 }

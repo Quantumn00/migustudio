@@ -105,7 +105,7 @@ impl Default for Thumbs {
             retry: Vec::new(),
             inflight: HashSet::new(),
             #[cfg(not(target_arch = "wasm32"))]
-            dir: rustudio_core::paths::cache().join("rustudio").join("toolbox-thumbs"),
+            dir: rustudio_core::paths::cache().join(rustudio_core::brand::DIR).join("toolbox-thumbs"),
             ready: VecDeque::new(),
             uploaded_last_frame: 0,
             pending_tries: HashMap::new(),

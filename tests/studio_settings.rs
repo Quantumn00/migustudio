@@ -11,14 +11,14 @@ fn studio_settings_persist_across_restart_and_take_effect() {
     let file = dir.join("studio-settings.json");
     let run = |phase: &str| {
         let out = dir.join(format!("{phase}.json"));
-        let status = std::process::Command::new(env!("CARGO_BIN_EXE_rustudio"))
+        let status = std::process::Command::new(env!("CARGO_BIN_EXE_migustudio"))
             .arg("--self-test")
             .arg(&out)
             .env("RUSTUDIO_STUDIO_SETTINGS", &file)
             .env("RUSTUDIO_STUDIO_SETTINGS_REGRESSION", phase)
             .env("RUSTUDIO_NO_AUDIO", "1")
             .status()
-            .expect("run rustudio");
+            .expect("run MiguStudio");
         let json = std::fs::read_to_string(&out).unwrap_or_default();
         assert!(status.success(), "{phase}: self-test exited with {status}");
         assert!(json.contains("\"passed\":true"), "{phase}: {json}");

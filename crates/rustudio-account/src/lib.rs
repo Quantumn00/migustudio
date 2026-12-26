@@ -9,6 +9,7 @@
 //!
 //! Place saves and publishes also use the signed-in session.
 
+pub mod brand;
 pub mod config;
 mod delivery;
 pub mod permissions;

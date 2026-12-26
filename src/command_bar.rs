@@ -200,7 +200,7 @@ impl Default for CommandBarPlugin {
 impl CommandBarPlugin {
     fn default_state_path() -> PathBuf {
         rustudio_core::paths::config()
-            .join("rustudio")
+            .join(rustudio_core::brand::DIR)
             .join("command_bar.json")
     }
 

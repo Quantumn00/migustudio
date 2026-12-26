@@ -365,7 +365,7 @@ pub fn rustudio_suite_plugins_dir() -> Option<PathBuf> {
                 }
             }
         }
-        let data = rustudio_core::paths::data().join("rustudio").join("plugins");
+        let data = rustudio_core::paths::data().join(rustudio_core::brand::DIR).join("plugins");
         if data.is_dir() {
             return Some(data);
         }

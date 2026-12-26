@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=MiguStudio
+GenericName=Roblox Studio
+Comment=Edit and play Roblox places natively
+Exec=migustudio %f
+Icon=migustudio
+Terminal=false
+Categories=Development;IDE;
+Keywords=roblox;studio;luau;rbxl;rbxm;
+StartupWMClass=migustudio
+Actions=demo;
+
+[Desktop Action demo]
+Name=Open demo scene
+Exec=migustudio --demo

@@ -25,7 +25,6 @@ use rustudio_core::log::Level;
 use rustudio_core::time::Instant;
 use rustudio_engine::theme;
 
-pub const DEFAULT_DEBUG_REPORT_URL: &str = "https://web.rustudio.org/__debug_log";
 #[cfg(not(target_arch = "wasm32"))]
 const SEND_BATCH_MAX_BYTES: usize = 56 * 1024;
 #[cfg(not(target_arch = "wasm32"))]
@@ -40,16 +39,18 @@ const OUTPUT_TAIL_LINES_NORMAL: usize = 40;
 #[cfg(not(target_arch = "wasm32"))]
 const OUTPUT_TAIL_LINES_VERBOSE: usize = 80;
 
-/// Resolves the Desktop debug report endpoint (`RUSTUDIO_DEBUG_REPORT_URL` or default).
-pub fn debug_report_url() -> String {
+/// Where Send Report posts (`RUSTUDIO_DEBUG_REPORT_URL`), if anywhere: MiguStudio
+/// runs no report server, so by default reports are copied or saved instead.
+pub fn debug_report_url() -> Option<String> {
     resolve_debug_report_url(std::env::var("RUSTUDIO_DEBUG_REPORT_URL").ok().as_deref())
 }
 
-pub fn resolve_debug_report_url(env_override: Option<&str>) -> String {
-    match env_override.map(str::trim).filter(|s| !s.is_empty()) {
-        Some(url) => url.to_string(),
-        None => DEFAULT_DEBUG_REPORT_URL.to_string(),
-    }
+pub fn resolve_debug_report_url(env_override: Option<&str>) -> Option<String> {
+    env_override
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .or(rustudio_core::brand::DIAGNOSTICS_URL)
+        .map(str::to_string)
 }
 
 // ------------------------------------------------------------------ Web JS bridge
@@ -370,7 +371,7 @@ fn post_report_batches(url: &str, report: &str) -> Result<(), String> {
     }
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(std::time::Duration::from_secs(15)))
-        .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+        .user_agent(rustudio_core::brand::USER_AGENT)
         .http_status_as_error(false)
         .build()
         .into();
@@ -581,9 +582,9 @@ impl DebugReportDialog {
         }
         let count = self.unseen_crashes.len();
         let label = if count == 1 {
-            "Rustudio crashed in the previous session."
+            "MiguStudio crashed in the previous session."
         } else {
-            "Rustudio crashed in a previous session."
+            "MiguStudio crashed in a previous session."
         };
         egui::Area::new(egui::Id::new("rustudio_crash_notice"))
             .anchor(Align2::RIGHT_TOP, Vec2::new(-12.0, 56.0))
@@ -749,10 +750,13 @@ impl DebugReportDialog {
         let entry_count = core_log::debug_entry_count();
 
         egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
+            let report_url = debug_report_url();
             ui.label(
-                RichText::new(
-                    "Nothing is uploaded automatically. Clicking Send Report uploads the scrubbed diagnostic snapshot below and gives you a short Report ID to share.",
-                )
+                RichText::new(if report_url.is_some() {
+                    "Nothing is uploaded automatically. Clicking Send Report uploads the scrubbed diagnostic snapshot below and gives you a short Report ID to share."
+                } else {
+                    "Nothing is uploaded. Copy the scrubbed report below or save it to a file, then attach it to an issue on MiguStudio's GitHub page."
+                })
                 .size(12.0)
                 .color(theme::text_dim()),
             );
@@ -784,7 +788,7 @@ impl DebugReportDialog {
             if ui
                 .checkbox(
                     &mut verbose,
-                    "Verbose Debug Logging (saved locally; zero network traffic until Send Report)",
+                    "Verbose Debug Logging (saved locally; never sent on its own)",
                 )
                 .changed()
             {
@@ -845,7 +849,7 @@ impl DebugReportDialog {
                     }
                 });
                 let mut auto_on = rustudio_core::android_telemetry::enabled();
-                if ui
+                if rustudio_core::android_telemetry::available() && ui
                     .checkbox(&mut auto_on, "Auto-upload early-access diagnostics & perf logs")
                     .changed()
                 {
@@ -862,11 +866,10 @@ impl DebugReportDialog {
                     RichText::new(if sending { "Sending…" } else { "Send Report" }).strong().color(theme::text_on(theme::accent())),
                 )
                 .fill(theme::accent());
-                if ui.add_enabled(!sending, send_btn).clicked() {
+                if let Some(url) = report_url.clone().filter(|_| ui.add_enabled(!sending, send_btn).clicked()) {
                     let crash_opt = self.include_crash.then_some(self.latest_crash.as_ref()).flatten();
                     let report_id = core_log::generate_report_id(&self.tag);
                     let payload = build_desktop_report(&report_id, &self.note, output, crash_opt);
-                    let url = debug_report_url();
                     let (tx, rx) = std::sync::mpsc::channel();
                     let wake = ctx.clone();
                     let _ = std::thread::Builder::new()
@@ -894,7 +897,7 @@ impl DebugReportDialog {
                     let crash_opt = self.include_crash.then_some(self.latest_crash.as_ref()).flatten();
                     let sid = core_log::generate_report_id(&self.tag);
                     let payload = build_desktop_report(&sid, &self.note, output, crash_opt);
-                    let default_name = format!("rustudio-debug-{sid}.txt");
+                    let default_name = format!("migustudio-debug-{sid}.txt");
                     let dialog = rfd::AsyncFileDialog::new()
                         .add_filter("Text report", &["txt", "log"])
                         .set_file_name(default_name);
@@ -927,7 +930,7 @@ impl DebugReportDialog {
                         core_log::generate_report_id(&self.tag)
                     };
                     let payload = build_desktop_report(&sid, &self.note, output, crash_opt);
-                    crate::android_bridge::share_text(&format!("Rustudio Debug Report ({sid})"), &payload);
+                    crate::android_bridge::share_text(&format!("MiguStudio Debug Report ({sid})"), &payload);
                     copied_feedback = Some(format!("Opened share sheet ({} bytes)", payload.len()));
                 }
 
@@ -1053,11 +1056,11 @@ mod tests {
 
     #[test]
     fn debug_report_url_uses_env_override_or_default() {
-        assert_eq!(resolve_debug_report_url(None), DEFAULT_DEBUG_REPORT_URL);
-        assert_eq!(resolve_debug_report_url(Some("   ")), DEFAULT_DEBUG_REPORT_URL);
+        assert_eq!(resolve_debug_report_url(None), None);
+        assert_eq!(resolve_debug_report_url(Some("   ")), None);
         assert_eq!(
-            resolve_debug_report_url(Some("http://127.0.0.1:8088/__debug_log")),
-            "http://127.0.0.1:8088/__debug_log"
+            resolve_debug_report_url(Some("http://127.0.0.1:8088/__debug_log")).as_deref(),
+            Some("http://127.0.0.1:8088/__debug_log")
         );
     }
 
@@ -1121,7 +1124,7 @@ mod tests {
              2026-12-14T08:53:17Z ERROR rustudio::gpu \"out of GPU memory: In Device::create_buffer\"\n",
         )
         .unwrap();
-        std::fs::write(&cur, "2026-12-14T08:53:21Z INFO rustudio \"boot\"\n").unwrap();
+        std::fs::write(&cur, "2026-12-14T08:53:21Z INFO MiguStudio \"boot\"\n").unwrap();
 
         let tail = read_previous_session_diag_tail_in(&dir, Some(&cur), Some("20261214-155318-26503.txt"), false);
         assert!(tail.contains("PowerVR Rogue GE8320"));

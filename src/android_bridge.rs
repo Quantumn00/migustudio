@@ -1245,7 +1245,7 @@ pub fn save_mobile_layout(layout: &rustudio_core::mobile_layout::MobileLayoutCon
     {
         if let Ok(json) = layout.to_json_pretty() {
             if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
-                let _ = storage.set_item("rustudio_mobile_layout_v1", &json);
+                let _ = storage.set_item("migustudio_mobile_layout_v1", &json);
             }
         }
     }
@@ -1260,7 +1260,7 @@ pub fn load_mobile_layout() -> rustudio_core::mobile_layout::MobileLayoutConfig 
     #[cfg(target_arch = "wasm32")]
     {
         if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
-            if let Ok(Some(raw)) = storage.get_item("rustudio_mobile_layout_v1") {
+            if let Ok(Some(raw)) = storage.get_item("migustudio_mobile_layout_v1") {
                 let saved_version = serde_json::from_str::<serde_json::Value>(&raw)
                     .ok()
                     .and_then(|v| v.get("version")?.as_u64())

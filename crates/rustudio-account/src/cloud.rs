@@ -1607,7 +1607,7 @@ impl Default for PlaceCache {
             .unwrap_or_else(|| {
                 dirs::cache_dir()
                     .unwrap_or_else(|| PathBuf::from("."))
-                    .join("rustudio")
+                    .join(crate::brand::DIR)
             });
         PlaceCache {
             root: base.join("places"),
@@ -2826,7 +2826,7 @@ mod live {
             .upload_asset_ex(&AssetUploadRequest {
                 asset_type: "Decal",
                 display_name: "rustudio_upload_test_1x1",
-                description: "automated rustudio uploader smoke test",
+                description: "automated MiguStudio uploader smoke test",
                 group_id: None,
                 asset_id: None,
                 expected_price: None,
@@ -2848,7 +2848,7 @@ mod live {
             .upload_asset_ex(&AssetUploadRequest {
                 asset_type: "Model",
                 display_name: "rustudio_upload_test_model",
-                description: "automated rustudio uploader smoke test v1",
+                description: "automated MiguStudio uploader smoke test v1",
                 group_id: None,
                 asset_id: None,
                 expected_price: None,
@@ -2866,7 +2866,7 @@ mod live {
             .upload_asset_ex(&AssetUploadRequest {
                 asset_type: "Model",
                 display_name: "rustudio_upload_test_model",
-                description: "automated rustudio uploader smoke test v2",
+                description: "automated MiguStudio uploader smoke test v2",
                 group_id: None,
                 asset_id: Some(model.asset_id),
                 expected_price: None,

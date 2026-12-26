@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- MiguStudio icon. Original artwork, GPL-3.0-only. -->
+  <rect id="tile" x="32" y="32" width="960" height="960" rx="216" fill="#17203d"/>
+  <g id="mark">
+    <path d="M264 520 A248 248 0 0 1 760 520" fill="none" stroke="#e5484d" stroke-width="56" stroke-linecap="round"/>
+    <path d="M324 744 V452 L512 632 L700 452 V744" fill="none" stroke="#f4f6ff" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="196" y="500" width="100" height="196" rx="46" fill="#e5484d"/>
+    <rect x="728" y="500" width="100" height="196" rx="46" fill="#e5484d"/>
+    <circle cx="512" cy="632" r="30" fill="#22c7c7"/>
+  </g>
+</svg>

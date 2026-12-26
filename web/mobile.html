@@ -8,7 +8,7 @@
   <title>__TITLE__</title>
   <meta name="description" content="__DESCRIPTION__" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Rustudio" />
+  <meta property="og:site_name" content="MiguStudio" />
   <meta property="og:title" content="__TITLE__" />
   <meta property="og:description" content="__DESCRIPTION__" />
   <meta property="og:url" content="__CANONICAL_URL__" />
@@ -19,7 +19,7 @@
   <meta name="twitter:title" content="__TITLE__" />
   <meta name="twitter:description" content="__DESCRIPTION__" />
   <meta name="twitter:image" content="__OG_IMAGE__" />
-  <link rel="icon" href="/rustudio-512.png" />
+  <link rel="icon" href="/migustudio-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <style>
     :root {
@@ -659,9 +659,9 @@
   <main class="sheet">
     <header class="head">
       <div class="identity">
-        <img class="app-icon" src="/rustudio-512.png" alt="Rustudio" />
+        <img class="app-icon" src="/migustudio-512.png" alt="MiguStudio" />
         <div class="title-wrap">
-          <h1 class="title">Rustudio Mobile</h1>
+          <h1 class="title">MiguStudio Mobile</h1>
           <p class="subtitle" id="subLine">Android &amp; iOS builds</p>
         </div>
       </div>
@@ -705,10 +705,10 @@
   </main>
 
   <footer class="foot">
-    <span>rustudio-org/rustudio</span>
+    <span>Quantumn00/migustudio</span>
     <div class="foot-links">
       <a href="/">Web Studio</a>
-      <a href="https://github.com/rustudio-org/rustudio/releases" target="_blank" rel="noopener">All releases</a>
+      <a href="https://github.com/Quantumn00/migustudio/releases" target="_blank" rel="noopener">All releases</a>
     </div>
   </footer>
 
@@ -803,15 +803,6 @@
 
       function renderAndroid(rel) {
         const apks = { ...rel?.android };
-        const changedKey = rel?.version === "0.11.0";
-        // This APK was published after the ARM builds. Older catalogs can omit it.
-        if (changedKey && !apks.x86_64?.url) {
-          apks.x86_64 = {
-            url: "https://github.com/rustudio-org/rustudio/releases/download/v0.11.0/rustudio-0.11.0-x86_64.apk",
-            size: 42425393,
-            sha256: "afe80c8da7db985d31659cd7ae1f798d08b3cfcf1dbc2b229af502d30d4bc461",
-          };
-        }
         const items = ABIS.filter((a) => apks[a.key]?.url);
         if (!items.length) {
           return `<div class="list"><div class="row">
@@ -819,7 +810,7 @@
               <div class="row-name">No Android APK in ${esc(rel?.label || "this release")}</div>
               <div class="row-sub">Pick another version above or check GitHub Releases.</div>
             </div>
-            <a class="btn ghost" href="${esc(rel?.html_url || "https://github.com/rustudio-org/rustudio/releases")}" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn ghost" href="${esc(rel?.html_url || "https://github.com/Quantumn00/migustudio/releases")}" target="_blank" rel="noopener">GitHub</a>
           </div></div>`;
         }
         const rows = items.map((a, i) => {
@@ -843,12 +834,6 @@
             </a>
           </div>`;
         }).join("");
-        const warning = changedKey ? `<aside class="upgrade-warning">
-          <strong>Upgrading from v0.10.4?</strong>
-          The signing certificate changed, so Android cannot update in place.
-          Back up your projects and app data outside Rustudio and verify the backup
-          before uninstalling v0.10.4. Then install the v0.11.0 APK for your device.
-        </aside>` : "";
         return `${warning}<div class="list">${rows}</div>
           <p class="hint">Unsure? Try <strong>64-bit ARM</strong> first. Use <strong>32-bit ARM</strong> if Android reports incompatible architecture.</p>`;
       }
@@ -871,7 +856,7 @@
               <div class="row-name">iOS .ipa building</div>
               <div class="row-sub">Check GitHub Releases shortly for the signed IPA.</div>
             </div>
-            <a class="btn ghost" href="https://github.com/rustudio-org/rustudio/releases" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn ghost" href="https://github.com/Quantumn00/migustudio/releases" target="_blank" rel="noopener">GitHub</a>
           </div></div>`;
         }
         const sizeStr = mb(ios.size);

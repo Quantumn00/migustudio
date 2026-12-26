@@ -877,7 +877,7 @@ impl Editor {
             if mode.is_none() && resp.clicked() {
                 self.start_run(self.ui.run_type);
             }
-            let resp = top_icon(ui, "player-pause-filled", theme::text(), false).on_hover_text("Pause: not in rustudio yet");
+            let resp = top_icon(ui, "player-pause-filled", theme::text(), false).on_hover_text("Pause: not in MiguStudio yet");
             self.ui_rects.insert("test.pause", resp.rect);
             let stop_tip = if self.game.is_multi_window() {
                 "Stop Server & close all Client windows (Shift+F5)"
@@ -1373,7 +1373,7 @@ impl Editor {
     }
 
     fn extra_controls(&mut self, ui: &mut egui::Ui, compact_collab: bool, compact_extras: bool) {
-        top_icon(ui, "bell", theme::text(), false).on_hover_text("Notifications: not in rustudio yet");
+        top_icon(ui, "bell", theme::text(), false).on_hover_text("Notifications: not in MiguStudio yet");
         let tc = match (&self.game.doc.cloud, &self.cloud.status) {
             (Some(o), Some((u, s))) if *u == o.universe_id => s.describe(),
             _ => "Open Collaborate & Live Collaborators".into(),
@@ -1387,7 +1387,7 @@ impl Editor {
         if users_resp.clicked() {
             self.cloud.live_collaborators_open = true;
         }
-        top_icon(ui, "share", theme::text(), false).on_hover_text("Share: not in rustudio yet");
+        top_icon(ui, "share", theme::text(), false).on_hover_text("Share: not in MiguStudio yet");
         if compact_collab {
             let (cr, cresp) = ui.allocate_exact_size(Vec2::new(24.0, 24.0), Sense::click());
             let bg = if self.cloud.live_collaborators_open {
@@ -2212,7 +2212,7 @@ impl Editor {
                     format!("{label}: unavailable right now")
                 }
             }
-            _ => format!("{label}: not in rustudio yet"),
+            _ => format!("{label}: not in MiguStudio yet"),
         }
     }
 
@@ -3241,8 +3241,8 @@ mod tests {
         for (action, label) in implemented {
             let tip = ed.disabled_ribbon_tooltip(action, label);
             assert!(
-                !tip.contains("not in rustudio yet"),
-                "implemented action {action:?} must not say 'not in rustudio yet', got: {tip:?}"
+                !tip.contains("not in MiguStudio yet"),
+                "implemented action {action:?} must not say 'not in MiguStudio yet', got: {tip:?}"
             );
         }
 
@@ -3255,8 +3255,8 @@ mod tests {
         ] {
             let tip = ed.disabled_ribbon_tooltip(action, label);
             assert!(
-                tip.contains("not in rustudio yet"),
-                "unimplemented action {action:?} should say 'not in rustudio yet', got: {tip:?}"
+                tip.contains("not in MiguStudio yet"),
+                "unimplemented action {action:?} should say 'not in MiguStudio yet', got: {tip:?}"
             );
         }
     }

@@ -141,7 +141,7 @@ fn file_key(prefix: &str, path: &Path) -> String {
 
 fn store_path() -> PathBuf {
     rustudio_core::paths::config()
-        .join("rustudio")
+        .join(rustudio_core::brand::DIR)
         .join("camera_state.json")
 }
 

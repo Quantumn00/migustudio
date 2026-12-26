@@ -184,12 +184,12 @@ pub fn current() -> Option<Arc<Flags>> {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn cache_file() -> PathBuf {
-    crate::paths::data().join("rustudio/client-flags/PCStudioApp.json")
+    crate::paths::data().join(crate::brand::DIR).join("client-flags/PCStudioApp.json")
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn override_file() -> PathBuf {
-    crate::paths::config().join("rustudio/client-flags-override.json")
+    crate::paths::config().join(crate::brand::DIR).join("client-flags-override.json")
 }
 
 /// Browsers have no on-disk flag cache to age or refresh. Publish an empty
@@ -299,7 +299,7 @@ fn apply_refresh(current: &RwLock<Option<Loaded>>, file: &Path, overrides: &Path
 fn fetch() -> Result<Vec<u8>, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(10)))
-        .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+        .user_agent(crate::brand::USER_AGENT)
         .build()
         .into();
     crate::studio_content::get(&agent, URL, None)
